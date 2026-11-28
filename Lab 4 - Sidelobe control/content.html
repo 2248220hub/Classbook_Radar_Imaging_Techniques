@@ -1,0 +1,55 @@
+<section class="lesson" data-title="Lab 4 · Sidelobes of a rectangular pulse" data-short="Rect sidelobes" data-badge="LAB" data-time="20 min" data-level="Beginner"
+  data-sub="The spectrum (and the compressed response) of a rectangular window has a main lobe of width 1/τ at −4 dB and a first sidelobe at −13.26 dB.">
+  <div class="stage" data-widget="masking"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>The same sinc is the SAR point spread function. Its −13 dB sidelobes can mask a weak scatterer next to a strong one: a small boat beside a tanker, a car beside a building.</p></div>
+    <div class="s-key">Rect: SLL = −13.26 dB → weak targets can be masked → sidelobe control needed.</div>
+    <ul class="s-learn"><li>SLL = peak of the highest sidelobe / peak of the main lobe</li><li>Masking of weak scatterers</li><li>Same considerations for the SAR PSF</li></ul>
+  </aside>
+  <div class="prose">
+    <p>Rectangular pulse τ = 1 µs, N = 100, spectrum with zero padding to N₁ = 1000: main-lobe width (−4 dB point) is the reciprocal of the rectangular waveform duration; first sidelobe level −13.26 dB. These considerations apply to the SAR point spread function: weak scatterers can be masked by the sidelobes of strong scatterers ⇒ sidelobe control techniques are necessary.</p>
+    <x-f name="Sidelobe level" tag="DEFINITION">
+      SLL=\frac{\text{peak of the highest sidelobe}}{\text{peak of the main lobe}}
+      <m>SLL = 20*log10(max(s(k_firstnull:end)));</m>
+    </x-f>
+  </div>
+</section>
+
+<section class="lesson" data-title="Lab 4 · Weight windows: Hamming" data-short="Hamming" data-badge="LAB" data-time="25 min" data-level="Intermediate"
+  data-sub="Non-uniform weights w[n] lower the sidelobes (Hamming: −43 dB) but widen the main lobe (≈ +50 %).">
+  <div class="stage" data-widget="windows"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>Tapering the edges of the pulse removes the sharp jump that creates the ripples. The price: the effective length is shorter, so the main lobe is wider and the peak gain lower.</p></div>
+    <div class="s-key">w[n] = 0.54 − 0.46cos(2πn/N): SLL −43 dB, resolution −50 %, efficiency 0.73.</div>
+    <ul class="s-learn"><li>Weighted DFT S_w[k]</li><li>Symmetric weights, non-null at the edges (pedestal)</li><li>Raised cosine, Hann, Hamming, Dolph-Chebyshev, Taylor</li></ul>
+  </aside>
+  <div class="prose">
+    <x-f name="Weighted spectrum" tag="DEFINITION">
+      S_w[k]=S_w(f_k)=T_c\sum_{n=1}^{N}s[n]\,\h{w}{w[n]}\,e^{-j2\pi\frac{(k-1)(n-1)}{N}},\qquad w[n]=0.54-0.46\cos\!\left(\frac{2\pi n}{N}\right)
+      <note>Which tapering function? Symmetric weights yield a higher sidelobe reduction; higher efficiency is guaranteed by weights non-null at the edges (pedestal). Possibilities: raised cosine, Hanning, Hamming, Dolph–Chebyshev, Taylor… directly available in MATLAB.</note>
+      <m>peso = hamming(N).';  c_pesato = c.*peso;  C1 = fftshift(fft([c_pesato zeros(1,N1-N)]));</m>
+    </x-f>
+    <p><b>Observation 1</b>: sidelobe control achieved at the expense of the main-lobe width: reduced sidelobes but degradation of resolution (Hamming: decrease of resolution of about 50 %). <b>Observation 2</b>: sidelobe control achieved at the expense of a decrease in signal gain: lower sidelobes but loss in sensitivity.</p>
+  </div>
+</section>
+
+<section class="lesson" data-title="Lab 4 · Efficiency and SLL control in SAR images" data-short="Efficiency" data-badge="LAB" data-time="15 min" data-level="Intermediate"
+  data-sub="Coherent gain with weights: SNR gain (Σwₙ)²/Σwₙ² instead of N; efficiency η = 0.73 for Hamming.">
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>Weights also change how signal and noise add up. The signal adds coherently with the weights, the noise incoherently: the ratio of the two gains measures what the window costs in SNR.</p></div>
+    <div class="s-key">η = (Σwₙ)² / (NΣwₙ²); Hamming η ≈ 0.73 (−1.34 dB).</div>
+    <ul class="s-learn"><li>Signal and noise gains</li><li>Efficiency η</li><li>Weighting in range and cross-range, on the effective band</li></ul>
+  </aside>
+  <div class="prose">
+    <x-f name="Efficiency of a window" tag="RESULT">
+      \eta=\frac{\left(\sum_{n=1}^{N}w_n\right)^2}{N\sum_{n=1}^{N}w_n^2}
+      <note>Uniform weights: signal power gain N², noise power gain N → SNR gain N. Non-uniform: signal (Σwₙ)², noise Σwₙ² → SNR gain (Σwₙ)²/Σwₙ². Hamming efficiency ≈ 0.73.</note>
+      <m>eta = sum(peso)^2/(N*sum(peso.^2));   % 0.728</m>
+    </x-f>
+    <ul><li>Weighting can be applied sequentially in both the range and cross-range directions.</li><li>With oversampled images (pixel spacing a fraction of the resolution cell), weighting must be applied to the effective portion of the spectrum.</li><li>To control sidelobes without sacrificing resolution, non-linear techniques such as apodization can be considered.</li></ul>
+    <x-code m="ex4_sidelobe.m"/>
+    <table><tr><th>printed (Octave run)</th><th>value</th></tr><tr><td>SLL rectangular</td><td>−13.30 dB (theory −13.26)</td></tr><tr><td>SLL Hamming</td><td>−42.60 dB (≈ −43)</td></tr><tr><td>efficiency η</td><td>0.728</td></tr></table>
+    <x-ex id="L4-3a" ans="-1.38" tol="0.03" lvl="Basic">Hamming efficiency η = 0.728 expressed as SNR loss in dB?
+      <hint>10log₁₀η.</hint><sol>10 log₁₀ 0.728 = −1.38 dB.</sol></x-ex>
+  </div>
+</section>

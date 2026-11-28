@@ -1,0 +1,155 @@
+<section class="lesson" data-title="SAR image quality degradation and its physical causes" data-short="Degradation" data-badge="CONCEPT" data-time="15 min" data-level="Intermediate"
+  data-sub="Unknown path-length fluctuations and trajectory errors of a fraction of λ defocus the image: autofocus estimates them from the data.">
+  <div class="stage" data-widget="track"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>The DRA airborne X-band SAR at 40 km, processed with the nominal focus parameter and no motion compensation: smeared trees and fields. A few centimetres of unknown motion over a synthetic aperture of hundreds of metres are enough.</p></div>
+    <div class="s-key">Δφ = −4πΔR/λ: a range error of λ/8 already costs π/2 of phase.</div>
+    <ul class="s-learn"><li>Amplitude vs phase modulation errors</li><li>Atmosphere and unknown trajectory</li><li>Why inertial navigation is not enough</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">BASIC</span>Two kinds of error</h2>
+    <p><b>A) Unpredictable amplitude modulation</b> (failure of antenna stabilisation): roll or yaw change the pointing angle and the illumination, more at the extremes of range and azimuth → radiometric distortion and increased sidelobe levels; remote-sensing applications depend on absolute cross-section.</p>
+    <p><b>B) Unwanted phase modulation</b> (unpredicted change in the range between object and antenna): unknown Doppler modulation that impairs azimuth compression → image defocus, radiometric distortion, increased sidelobes (restricting detection and recognition) and geometric distortion (preventing pixel-to-pixel comparison: multi-channel registration, change detection, map comparison).</p>
+    <h2><span class="lv core">CORE</span>Physical reasons</h2>
+    <ul><li>Unknown fluctuations in the microwave path length between antenna and scene;</li><li>variation of the atmospheric refractive index;</li><li>failure of the sensor to follow a defined trajectory within a small fraction of a wavelength over the entire synthetic aperture.</li></ul>
+    <p>Problem: unknown variations in slant range with along-track position, on spatial scales smaller than the synthetic aperture → the reference function is not matched → defocusing. Atmospheric propagation (important for long-range airborne systems at near-grazing incidence) and unknown aircraft trajectory (inertial navigator not accurate enough). <b>Solution: autofocus techniques</b> — highly accurate estimates of the focusing parameters using only the samples of the received signal.</p>
+    <x-ex id="u05-1a" ans="0.00375" tol="0.0001" lvl="Basic">X band λ = 3 cm. Which range error ΔR (m) gives a two-way phase error of π/2?
+      <hint>|Δφ| = 4πΔR/λ.</hint><sol>ΔR = λ/8 = 0.00375 m = 3.75 mm.</sol></x-ex>
+  </div>
+</section>
+
+<section class="lesson" data-title="The phase error model: Doppler centroid α and focus parameter β" data-short="Phase error model" data-badge="MATH" data-time="25 min" data-level="Intermediate"
+  data-sub="A radial velocity shifts the image in azimuth; a radial acceleration or a velocity error changes β and defocuses it.">
+  <div class="stage" data-widget="alphabeta"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>Expand the range error in powers of time. The linear term behaves like a wrong Doppler centroid: the target moves. The quadratic term behaves like a wrong chirp rate: the target blurs.</p></div>
+    <div class="s-key">φ(t) = −αt − (β + Δβ)t²: α ≠ 0 shifts, Δβ ≠ 0 defocuses.</div>
+    <ul class="s-learn"><li>Taylor expansion of ΔR</li><li>Δβ/β = R₀a_R/Vₐ² + 2ΔV/Vₐ</li><li>Instantaneous frequency ω(t)</li></ul>
+  </aside>
+  <div class="prose">
+    <p>Expected track x = Vₐt at range R; actual track with approximate displacements x ≈ (Vₐ + ΔV)t + aₓt²/2, y = V_Rt + a_Rt²/2 (V_R radial velocity, a_R radial acceleration). With ΔR = R − R′ → Δφ = −4πΔR/λ, assuming V_Rt ≪ R₀, Vₐt ≪ R₀, ΔV ≪ V:</p>
+    <x-f name="Phase history with motion errors" tag="RESULT">
+      \phi(t)=-\frac{4\pi}{\lambda}\left[V_Rt+\left(\frac{V_a^2}{2R_0}+\frac{a_R}{2}+\frac{V_a^2}{R_0}\frac{\Delta V}{V_a}\right)t^2+\dots\right]=-\alpha t-(\h{beta}{\beta}+\Delta\beta)t^2
+      <note>α = 4πV_R/λ Doppler centroid parameter; β = 2πVₐ²/(R₀λ) focus parameter; Δβ is time-dependent since a_R and ΔV may vary along track.</note>
+      <m>alpha = 4*pi*VR/lambda;  beta = 2*pi*Va^2/(R0*lambda);  dbeta = beta*(R0*aR/Va^2 + 2*dV/Va);</m>
+    </x-f>
+    <x-f name="Fractional focus error and instantaneous frequency" tag="RESULT">
+      \frac{\Delta\beta(t)}{\beta}=\frac{R_0a_R}{V_a^2}+\frac{2\Delta V}{V_a},\qquad \omega(t)=\frac{d\phi}{dt}=-\alpha-2(\beta+\Delta\beta)t
+      <note>Doppler centroid ≠ 0 ⇒ shifts the image in azimuth (azimuthal distortion). Discrepancy in focus parameter ⇒ image defocusing.</note>
+    </x-f>
+    <x-ex id="u05-2a" ans="3.98" tol="0.05" lvl="Intermediate">Lab 6 airborne SAR: R₀ = 57368.6 m, Vₐ = 120 m/s. A radial acceleration a_R = 0.01 m/s² gives Δβ/β = ? (in %)
+      <hint>R₀a_R/Vₐ².</hint><sol>57368.6·0.01/14400 = 0.0398 → 3.98 %.</sol></x-ex>
+  </div>
+</section>
+
+<section class="lesson" data-title="Phase Gradient Algorithm (PGA)" data-short="PGA" data-badge="ALGORITHM" data-time="30 min" data-level="Advanced"
+  data-sub="Shift, window, estimate the phase gradient over all range bins, integrate, correct, iterate: works for an arbitrary phase error.">
+  <div class="stage" data-widget="pga"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>The phase error is common to all range bins; the scatterers are not. PGA lines up the brightest scatterer of every range bin, so that what they share — the error — adds up, and what they don't averages away.</p></div>
+    <div class="s-key">φ̂̇(t) = Σₙ Im{gₙ*(t)ġₙ(t)} / Σₙ|gₙ(t)|²  (LUMV estimate)</div>
+    <ul class="s-learn"><li>Signal model: common φₑ(t) for all range bins</li><li>The four steps</li><li>Stop when rms error is a few tenths of rad</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">BASIC</span>Signal model</h2>
+    <p>Range-compressed phase history of range bin n: sₙ(t) = |sₙ(t)| e^{j[φₙ(t) + φₑ(t)]}, |t| ≤ T/2, with φₑ the phase error, common to all range bins. No model is assumed for φₑ: arbitrary high-order errors can be estimated. Its Fourier transform is the defocused image: ℱ{e^{jφₑ}} * Σₘ a_{m,n} δ(x − x_{m,n}).</p>
+    <x-steps title="The four steps" delay="2.2">
+      <step><b>1 · Circular shifting</b>: for each range bin the strongest scatterer is selected and shifted to the image centre (removes the offset due to its Doppler).</step>
+      <step><b>2 · Windowing</b>: keep the width of the dominant blur, discard data useless for the estimation (problem: choose the window size).</step>
+      <step><b>3 · Phase gradient estimation</b>: inverse Fourier transform of the shifted, windowed image gₙ(t) = |gₙ(t)|e^{j[φₑ(t)+θₙ(t)]}; linear unbiased minimum variance (LUMV) estimate of the gradient.</step>
+      <step><b>4 · Iterative phase correction</b>: integrate the gradient, correct the data, repeat until the rms error drops to a few tenths of a radian.</step>
+    </x-steps>
+    <x-f name="LUMV phase-gradient estimate" tag="ALGORITHM">
+      \hat{\dot\phi}_e(t)=\frac{\sum_n \text{Im}\{g_n^*(t)\,\dot g_n(t)\}}{\sum_n |g_n(t)|^2}
+      <m>grad = sum(imag(conj(g(:,1:end-1)).*diff(g,1,2)),1) ./ sum(abs(g(:,1:end-1)).^2,1);
+phi = [0 cumsum(grad)];</m>
+    </x-f>
+    <x-mcq id="u05-3a" answer="b">Why does PGA shift the strongest scatterer of each range bin to the centre?
+      <opt>To increase the image contrast directly</opt><opt>To remove the linear phase (Doppler offset) that differs from bin to bin, leaving the common error</opt><opt>To reduce the FFT size</opt>
+      <why>A scatterer off-centre adds a linear phase 2πf t; centring removes it so that all bins share only φₑ(t).</why></x-mcq>
+  </div>
+</section>
+
+<section class="lesson" data-title="Map drift / multilook registration (MR)" data-short="Map drift" data-badge="ALGORITHM" data-time="20 min" data-level="Advanced"
+  data-sub="Split the aperture into two looks: a quadratic phase error makes the two images drift apart by an amount proportional to Δβ.">
+  <div class="stage" data-widget="mapdrift"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>A quadratic phase error is a linear frequency error. The first half of the aperture sees the scene at one frequency, the second half at another: the two looks are displaced. Cross-correlate them and read the drift.</p></div>
+    <div class="s-key">β̂ = (ω₂ − ω₁)/T = Δω/T from the peak of the correlation of the two looks.</div>
+    <ul class="s-learn"><li>Two looks at t = ∓T/4</li><li>Drift ∝ focus error</li><li>N &gt; 2 looks: up to 5th order</li></ul>
+  </aside>
+  <div class="prose">
+    <x-f name="Two looks of a quadratic phase history" tag="RESULT">
+      s_r^{1,2}(t)=s_r(t\mp T/4)\ \Rightarrow\ \text{imaged at}\ \omega_{1,2}=-\alpha\mp\beta T/2,\qquad \hat\beta=\frac{\omega_2-\omega_1}{T}=\frac{\Delta\omega}{T}
+      <note>N = 2 looks ⇒ quadratic phase error correction; N &gt; 2 ⇒ up to fifth-order correction (radial acceleration and its variation across the aperture, along-track acceleration…), estimated from the relative shifts between the N maps.</note>
+      <m>c = xcorr(abs(look1), abs(look2));  [~,k] = max(c);  beta_hat = dw(k)/T;</m>
+    </x-f>
+    <p>Implementation: range-compressed data → divide 2 sub-apertures → FFT each → |·| → cross-correlate and find peak → estimate error coefficient → error correction → repeat until the correction is small enough → azimuth compression → complex image.</p>
+    <x-mcq id="u05-4a" answer="a">If the two looks are perfectly registered (zero drift), what do we conclude?
+      <opt>The quadratic phase error is zero: β is correct</opt><opt>α is zero</opt><opt>The scene has no scatterers</opt>
+      <why>The drift is proportional to Δβ; the common shift (both looks) is the centroid α.</why></x-mcq>
+  </div>
+</section>
+
+<section class="lesson" data-title="Phase Difference (PD) technique" data-short="Phase difference" data-badge="ALGORITHM" data-time="20 min" data-level="Advanced"
+  data-sub="Multiply look 1 by the conjugate of look 2: the product is a tone whose frequency βT gives the focus parameter directly.">
+  <div class="stage" data-widget="phdiff"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>Instead of comparing two magnitude images, PD compares the two looks coherently. Their product cancels the unknown target phase and leaves a single frequency proportional to β: one FFT and one peak, no iteration.</p></div>
+    <div class="s-key">S_diff(f) = (A²T/2) sinc[(πT/2)(f − βT/2π)]: the peak gives β.</div>
+    <ul class="s-learn"><li>The product s₁(t−T/4)s₂*(t+T/4)</li><li>Tone at βT/2π</li><li>Sum over range bins</li></ul>
+  </aside>
+  <div class="prose">
+    <x-f name="Phase-difference signal" tag="RESULT">
+      s^{diff}(t)=s_r^1(t-T/4)\,s_r^{2*}(t+T/4)=A^2e^{j\alpha T/2}e^{j\beta Tt}\,\text{rect}_{T/2}(t),\qquad S_{diff}(f)=\frac{A^2T}{2}\,\text{sinc}\!\left[\frac{\pi T}{2}\left(f-\frac{\beta T}{2\pi}\right)\right]
+      <note>The focus parameter (radial acceleration) is estimated from the peak of the Fourier transform. N &gt; 2 looks: radial acceleration and its variation across the aperture by processing the different pairs.</note>
+      <m>sd = s1 .* conj(s2);  S = abs(fft(sd, Nfft));  [~,k] = max(S);  beta_hat = 2*pi*f(k)/T;</m>
+    </x-f>
+    <p>Implementation: divide 2 sub-apertures → conjugate one → multiply → FFT → |·| → sum over all range bins → find peak → estimate error coefficient → apply error correction → azimuth compression.</p>
+  </div>
+</section>
+
+<section class="lesson" data-title="Contrast Optimisation (CO) autofocus" data-short="Contrast optim." data-badge="ALGORITHM" data-time="20 min" data-level="Advanced"
+  data-sub="Try a set of focus parameters and keep the one that gives the sharpest image: maximum contrast.">
+  <div class="stage" data-widget="contrast"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>A focused point is a tall narrow spike; a defocused one is a low wide hump with the same energy. Contrast — standard deviation of intensity over its mean — is largest when the image is sharpest.</p></div>
+    <div class="s-key">β̂ = argmax_β √(E{[A²−E{A²}]²}) / E{A²}</div>
+    <ul class="s-learn"><li>Dechirping with a trial β</li><li>Image contrast as a sharpness measure</li><li>Full aperture vs sub-apertures</li></ul>
+  </aside>
+  <div class="prose">
+    <x-f name="Contrast optimisation" tag="ALGORITHM">
+      A(m,\beta)=\left|\sum_{l=1}^{M}s_r(t_l)\,e^{-j\beta t_l^2}e^{-j2\pi lm/M}\right|,\qquad \hat\beta=\arg\max_\beta\frac{\sqrt{E\{[A(m,\beta)^2-E\{A(m,\beta)^2\}]^2\}}}{E\{A(m,\beta)^2\}}
+      <note>Amplitude image after dechirping with β and Fourier transform. Full aperture ⇒ quadratic phase error correction; sub-apertures ⇒ higher-order (radial acceleration and its variation estimated by the highest-contrast focus parameters of the N sub-apertures). Correct focus: sharpest response and maximum peak value.</note>
+      <m>for q = 1:numel(bt), A = abs(fft(s.*exp(-1j*bt(q)*t.^2))); I = A.^2; C(q) = std(I)/mean(I); end
+[~,q] = max(C); beta_hat = bt(q);</m>
+    </x-f>
+    <p>Implementation: range-compressed data → for each focus parameter under test: dechirping → FFT → |·| → contrast → estimated focus parameter = maximum contrast → error correction → repeat until small → azimuth compression.</p>
+  </div>
+</section>
+
+<section class="lesson" data-title="Autofocus techniques: comparison and accuracy" data-short="Comparison" data-badge="CONCEPT" data-time="20 min" data-level="Advanced"
+  data-sub="Which technique for which error, and how the accuracy depends on clutter, aperture length and iterations.">
+  <div class="stage" data-widget="accuracy"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>All techniques measure β from the data against a background of clutter. Their accuracy follows one law with a different constant: longer apertures and brighter targets help enormously.</p></div>
+    <div class="s-key">⟨δβ²⟩_T ≈ c/(SCR·T⁵), c = 40 PPP, 80 PGA & PD, 96 MLR, 90 CO.</div>
+    <ul class="s-learn"><li>The comparison table</li><li>Clutter-limited accuracy</li><li>Iterated and high-frequency autofocus</li></ul>
+  </aside>
+  <div class="prose">
+    <table><tr><th>algorithm</th><th>phase error</th><th>advantages</th><th>disadvantages</th></tr>
+      <tr><td>Map drift / contrast optimisation</td><td>quadratic</td><td>simple, robust, good on clutter, highly accurate, low computation</td><td>quadratic only</td></tr>
+      <tr><td>Multiple-aperture MD / CO</td><td>up to 5th order</td><td>good on clutter</td><td>high computation; degrades with model order</td></tr>
+      <tr><td>Phase gradient</td><td>arbitrarily high</td><td>robust, good on clutter, not model based</td><td>high computation, many range bins needed</td></tr>
+      <tr><td>Phase difference</td><td>quadratic</td><td>simple, robust, good on clutter, highly accurate, non-iterative</td><td>quadratic only, moderate computation</td></tr></table>
+    <p><b>Prominent Point Processing (PPP)</b> works only where strong targets exist: potentially the highest performance but less robust than techniques that need only contrast variations.</p>
+    <x-f name="Clutter-limited accuracy" tag="RESULT">
+      \langle\delta\beta^2\rangle_T\approx\frac{c}{SCR\,T^5},\qquad \langle\delta\beta^2\rangle_{T_0}\approx\frac{c}{SCR\,T^4T_0}\ \text{(all looks of duration T in }T_0)
+      <note>SCR = peak of the compressed signal over the mean clutter background (full aperture). c = 40 PPP, 80 PGA and PD, 96 MLR, 90 CO. The error is minimised by T = T₀; an extended object spread over b pixels reduces the effective integration time to T₀/b: degraded performance ⇒ use point targets wherever possible.</note>
+    </x-f>
+    <h2><span class="lv core">CORE</span>Iterated and high-frequency autofocus</h2>
+    <p>Depth-of-focus criterion: phase error π/2 at the aperture edge → δβ_DOF/β = d_eff²/(R₀λ), with d_eff the effective antenna length (twice the resolution). For 1.5 m resolution: δβ/β ≈ 0.007. First iteration: fractional variations ±0.15 (≫ DOF); second: a strong residual peak at about 4.3 km; last iteration: random fluctuations, std 0.0007 (≪ DOF), close to the prediction 0.0006 — an order of magnitude smaller than with a conventional accelerometer. High-frequency autofocus estimates β over short apertures (T = 0.47 s), corrects, doubles the aperture and repeats up to the full length (7.5 s); combined with conventional MOCO it restores the PSF under turbulence.</p>
+    <x-ex id="u05-7a" ans="5.66" tol="0.02" lvl="Intermediate">With ⟨δβ²⟩ ∝ 1/(SCR T⁵), by which factor does the rms error √⟨δβ²⟩ grow if the aperture T is halved?
+      <hint>rms ∝ T^(−5/2).</hint><sol>2^2.5 = 5.66: halving the aperture makes the estimate almost 6 times worse.</sol></x-ex>
+  </div>
+</section>

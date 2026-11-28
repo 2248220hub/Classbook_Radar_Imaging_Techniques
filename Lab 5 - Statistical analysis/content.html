@@ -1,0 +1,62 @@
+<section class="lesson" data-title="Lab 5 · Histogram and Gaussian noise" data-short="Histogram" data-badge="LAB" data-time="25 min" data-level="Beginner"
+  data-sub="Build the histogram of the I/Q noise samples, normalise it to a PDF and compare with the Gaussian; estimate mean and variance.">
+  <div class="stage" data-widget="histo"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>Thermal noise at the receiver output: the in-phase and quadrature components after the matched filter and the I/Q demodulator are independent Gaussian variables with zero mean and the same power. A histogram is how we see a distribution in data.</p></div>
+    <div class="s-key">PDF ≈ (# occurrences)/(# trials · Δx); more samples → better fit.</div>
+    <ul class="s-learn"><li>p(x) = lim Prob{x &lt; X ≤ x+Δx}/Δx</li><li>Mean m = E{n} = 0, σ² = Pₙ</li><li>Pₙ = kT₀BF = 1.5932·10⁻¹³ W</li></ul>
+  </aside>
+  <div class="prose">
+    <x-f name="Gaussian background" tag="RESULT">
+      n_0(t)=x(t)\cos(2\pi f_{IF}t)+y(t)\sin(2\pi f_{IF}t),\qquad p(x,y)=\frac{1}{2\pi\sigma_n^2}e^{-\frac{x^2+y^2}{2\sigma_n^2}}
+      <note>x, y independent Gaussian, zero mean, equal variance σₙ² = Pₙ. Example: n₁ = 1×1000 samples with Pₙ = kT₀BF, n₂ with 10kT₀BF.</note>
+      <m>n_intervalli = 100; [h,centri] = hist(n1,n_intervalli); step = centri(2)-centri(1); hh = h/(length(n1)*step);</m>
+    </x-f>
+    <x-f name="Mean and variance estimation" tag="RESULT">
+      m_n=E\{n(t)\}=0,\qquad \sigma_n^2=E\{[n(t)-m_n]^2\}=E\{[n(t)]^2\}=P_n
+      <note>Nominal value of the noise power Pₙ = 1.5932·10⁻¹³ W. With 10³, 10⁴, 10⁵ samples the estimates approach the nominal value: the greater the number of trials, the better the estimation of the distribution parameters.</note>
+      <m>m1 = sum(n1)/1000;  v1 = sum(abs(n1).^2)/1000;</m>
+    </x-f>
+  </div>
+</section>
+
+<section class="lesson" data-title="Lab 5 · Envelope (Rayleigh) and square-law (exponential) detectors" data-short="Detectors" data-badge="LAB" data-time="30 min" data-level="Intermediate"
+  data-sub="r = √(x²+y²) is Rayleigh; z = r² is exponential: derived through the CDF in polar coordinates.">
+  <div class="stage" data-widget="detect"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>A detector looks at the magnitude (envelope detector) or the power (square-law detector) of the noise. The same derivation — integrate the Gaussian over a circle — gives both laws, and they are the same laws as single-look speckle.</p></div>
+    <div class="s-key">Rayleigh: E{r} = √(π/2)σₙ; exponential: E{z} = 2σₙ², var = 4σₙ⁴.</div>
+    <ul class="s-learn"><li>CDF over the circle Ω(r̄)</li><li>Polar coordinates ρ, ϑ</li><li>Numbers: E{r} = 0.500·10⁻⁶, E{z} = 0.31864·10⁻¹²</li></ul>
+  </aside>
+  <div class="prose">
+    <x-steps title="Rayleigh derivation" delay="2.2">
+      <step>F_r(r̄) = Prob{r &lt; r̄} = ∬_{Ω(r̄)} p_{x,y}(x,y) dx dy, Ω(r̄): disc √(x²+y²) &lt; r̄.</step>
+      <step>Polar: ρ = √(x²+y²), ϑ = tan⁻¹(y/x) → F_r(r̄) = ∫₀^{r̄}∫_{−π}^{π} (1/2πσₙ²) e^{−ρ²/2σₙ²} ρ dϑ dρ.</step>
+      <step>Integrate in ϑ: F_r(r̄) = ∫₀^{r̄} (ρ/σₙ²) e^{−ρ²/2σₙ²} dρ = 1 − e^{−r̄²/2σₙ²}.</step>
+      <step>Derive: <b>p_r(r) = (r/σₙ²) e^{−r²/2σₙ²}, r ≥ 0</b> — Rayleigh. E{r} = √(π/2)σₙ, Var{r} = σₙ²(2 − π/2).</step>
+      <step>Square law z = r²: disc of radius √z̄ → F_z(z̄) = 1 − e^{−z̄/2σₙ²} → <b>p_z(z) = (1/2σₙ²) e^{−z/2σₙ²}</b> — exponential, E{z} = 2σₙ², Var{z} = 4σₙ⁴.</step>
+    </x-steps>
+    <x-ex id="L5-2a" ans="0.5003" tol="0.002" lvl="Intermediate">σₙ² = Pₙ = 1.5932·10⁻¹³ W. E{r} in µV (i.e. ×10⁻⁶)?
+      <hint>√(π/2)·√Pₙ.</hint><sol>√Pₙ = 3.9915·10⁻⁷; × 1.2533 = 5.003·10⁻⁷ = 0.5003·10⁻⁶ (slide: 0.50026·10⁻⁶).</sol></x-ex>
+  </div>
+</section>
+
+<section class="lesson" data-title="Lab 5 · Sum of exponential variables: gamma" data-short="Gamma" data-badge="LAB" data-time="20 min" data-level="Intermediate"
+  data-sub="Averaging N i.i.d. exponential intensities gives a gamma PDF: same mean 2σₙ², variance divided by N.">
+  <div class="stage" data-widget="detect" data-mode="gamma"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>This is multilook in another dress: averaging N independent intensities keeps the mean and shrinks the spread, and the PDF changes from exponential to gamma, peaking more and more around the mean.</p></div>
+    <div class="s-key">p_z(z) = (1/Γ(N))(N/2σₙ²)^N z^{N−1} e^{−Nz/2σₙ²}; Var = 4σₙ⁴/N.</div>
+    <ul class="s-learn"><li>z = (1/N)Σzᵢ</li><li>N = 4, 10, 20</li><li>Link to multilook (unit 07)</li></ul>
+  </aside>
+  <div class="prose">
+    <x-f name="Gamma PDF of the average of N exponentials" tag="RESULT">
+      p_z(z)=\frac{1}{\Gamma(N)}\left(\frac{N}{2\sigma_n^2}\right)^Nz^{N-1}e^{-\frac{Nz}{2\sigma_n^2}},\ z\ge0,\qquad E\{z\}=2\sigma_n^2,\quad Var\{z\}=\frac{4\sigma_n^4}{N}
+      <m>z = mean(x.^2 + y.^2, 1);   % x, y: N x 1000 samples, e.g. N = 4</m>
+    </x-f>
+    <x-code m="ex5_statistics.m"/>
+    <table><tr><th>printed (Octave run, 10⁵ samples)</th><th>value</th></tr><tr><td>variance of x</td><td>1.605·10⁻¹³ (nominal 1.593·10⁻¹³)</td></tr>
+      <tr><td>E{r}</td><td>5.019·10⁻⁷ (theory 5.003·10⁻⁷)</td></tr><tr><td>E{z}</td><td>3.202·10⁻¹³ (theory 3.186·10⁻¹³)</td></tr><tr><td>gamma N = 4 variance</td><td>2.536·10⁻²⁶ (theory 2.538·10⁻²⁶)</td></tr></table>
+    <x-link href="../07. Speckle & data models/index.html#s4" kind="back">Same law in SAR: multilook (unit 07)</x-link>
+  </div>
+</section>

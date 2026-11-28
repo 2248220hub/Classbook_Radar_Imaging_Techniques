@@ -1,0 +1,253 @@
+<section class="lesson" data-title="Side-looking geometry, antenna beam and footprint" data-short="Geometry" data-badge="CONCEPT" data-time="20 min" data-level="Beginner"
+  data-sub="Where the radar looks: off-nadir angle, incidence angle, beamwidths, near and far range, slant and ground swath.">
+  <div class="stage" data-widget="geom"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>A SAR antenna on a moving platform looks to the side. Its beam lights a strip of ground: the swath. Every point is illuminated by a burst of pulses as the platform passes, and wide-bandwidth pulses are transmitted.</p></div>
+    <div class="s-key">ψ = λ/d: the long antenna side gives the narrow beam.</div>
+    <ul class="s-learn"><li>Off-nadir α, incidence θ, near/far range</li><li>Beamwidths ψₑ = λ/dₑ, ψₐ = λ/dₐ</li><li>Slant swath S_R and ground swath S_gR</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">BASIC</span>Words of the geometry</h2>
+    <ul>
+      <li><b>Flight path / azimuth / along-track</b>: the platform direction (x).</li>
+      <li><b>Range / cross-track</b>: perpendicular to it; <b>slant range</b> R along the line of sight, <b>ground range</b> on the surface.</li>
+      <li><b>Off-nadir (look) angle</b> α at the radar; <b>incidence angle</b> θ at the ground (flat Earth: θ = α).</li>
+      <li><b>Near range</b> N (first useful echo) and <b>far range</b> F (last one).</li>
+    </ul>
+    <x-f name="Antenna beamwidths" tag="DEFINITION">
+      \h{psie}{\psi_e}=\frac{\h{lambda}{\lambda}}{\h{de}{d_e}},\qquad \h{psia}{\psi_a}=\frac{\h{lambda}{\lambda}}{\h{da}{d_a}}
+      <note>Airborne DRA (λ = 3.1 cm, dₑ = 0.18 m, dₐ = 1.8 m): ψₑ = 0.1722 rad = 9.87°, ψₐ = 0.0172 rad = 0.987°. ERS-1 (λ = 5.67 cm, dₑ = 1 m, dₐ = 10 m): ψₑ = 0.0567 rad = 3.25°, ψₐ = 0.00567 rad = 0.325°.</note>
+      <m>psi_e = lambda/de;  psi_a = lambda/da;</m>
+    </x-f>
+    <h2><span class="lv core">CORE</span>Flat-Earth (airborne) swath</h2>
+    <x-f name="Near/far range and swath (flat Earth)" tag="RESULT">
+      \alpha_{N,F}=\alpha_0\mp\frac{\lambda}{2d_e},\quad R_{N,F}=\frac{h}{\cos\alpha_{N,F}},\quad S_R=R_F-R_N,\quad S_{gR}=h\,(\tan\alpha_F-\tan\alpha_N)
+      <note>DRA airborne, h = 10 km: α₀ = 15° → S_gR = 1.85 km; α₀ = 60° → S_gR = 7.06 km. Steeper look = smaller swath.</note>
+      <m>SgR = h*(tan(a0+psi_e/2) - tan(a0-psi_e/2));</m>
+    </x-f>
+    <table><tr><th></th><th>ERS-1</th><th>DRA airborne</th></tr>
+      <tr><td>λ</td><td>5.67 cm (C)</td><td>3.1 cm (X)</td></tr><tr><td>polarisation</td><td>VV</td><td>HH</td></tr>
+      <tr><td>bandwidth B</td><td>15.5 MHz</td><td>100 MHz</td></tr><tr><td>pulse length τ</td><td>37.1 µs</td><td>5 µs</td></tr>
+      <tr><td>PRF</td><td>1680 Hz</td><td>adjustable ~1.1 kHz</td></tr><tr><td>antenna dₐ × dₑ</td><td>10 m × 1 m</td><td>1.8 m × 0.18 m</td></tr>
+      <tr><td>altitude</td><td>785 km</td><td>&lt; 14 km</td></tr><tr><td>off-nadir α₀</td><td>23°</td><td>15°–60°</td></tr></table>
+    <p>The acquisition is gated: <b>sampling window start time</b> SWST = 2R_N/c − margin and <b>sampling window length</b> SWL = 2S_R/c + margin.</p>
+    <x-ex id="u02-1a" ans="1.85" tol="0.02" lvl="Basic">DRA airborne SAR, h = 10 km, ψₑ = 0.1722 rad, α₀ = 15°. Ground swath in km?
+      <hint>S_gR = h[tan(α₀+ψₑ/2) − tan(α₀−ψₑ/2)].</hint><sol>10·[tan(19.93°) − tan(10.07°)] = 10·(0.3625 − 0.1776) = 1.85 km (≈ λh/(dₑcos²α₀) = 1.846 km).</sol></x-ex>
+  </div>
+</section>
+
+<section class="lesson" data-title="Swath in range: spaceborne spherical geometry" data-short="Spaceborne swath" data-badge="MATH" data-time="25 min" data-level="Intermediate"
+  data-sub="Why incidence and off-nadir angles differ from orbit, and how to compute near/far range and swath for ERS-1.">
+  <div class="stage" data-widget="sphere"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>From 785 km the Earth is round: the ray leaving the satellite at 20° hits the ground at more than 20°. The triangle Earth centre–satellite–ground point gives all the answers.</p></div>
+    <div class="s-key">sin θ = (R_E + h)/R_E · sin α, and γ = θ − α.</div>
+    <ul class="s-learn"><li>Sine law in the triangle O–S–P</li><li>Slant range from γ</li><li>ERS-1 numbers: 826.3 km → 864.7 km, swath 98.8 km</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">BASIC</span>Two angles, one triangle</h2>
+    <p>The incidence angle changes inside the swath for two reasons: the off-nadir angle changes, and the Earth surface rotates under the beam (roundness). In the triangle Earth centre O – satellite S – ground point P the sides are R_E, R_E + h and R, the angle at S is α, at P is π − θ, at O is γ.</p>
+    <x-f name="Spaceborne geometry" tag="RESULT">
+      \sin\h{theta}{\theta}=\frac{\h{RE}{R_E}+\h{H}{h}}{R_E}\sin\h{alpha}{\alpha},\qquad \h{gam}{\gamma}=\theta-\alpha,\qquad \h{R}{R}=(R_E+h)\frac{\sin\gamma}{\sin\theta},\qquad R_g=R_E\gamma
+      <note>Law of cosines alternative: R² = R_E² + (R_E+h)² − 2R_E(R_E+h)cosγ. Earth radius R_E = 6378.137 km.</note>
+      <m>theta = asin((Re+h)/Re*sin(alpha)); gam = theta-alpha; R = (Re+h)*sin(gam)./sin(theta);</m>
+    </x-f>
+    <x-steps title="ERS-1 swath step by step (α₀ = 20.22°, ψₑ = 3.2487°, factor 1.9)" delay="2">
+      <step>α_N = 20.22° − 1.9·3.2487°/2 = 17.1338°; α_F = 20.22° + 1.9·3.2487°/2 = 23.3062°.</step>
+      <step>(R_E+h)/R_E = (6378+785)/6378 = 1.1231 → θ_N = asin(1.1231 sin 17.13°) = 19.32°, θ_F = 26.38°.</step>
+      <step>γ_N = θ_N − α_N = 2.1874°, γ_F = 3.0750°.</step>
+      <step>R_N = (R_E+h) sinγ_N / sinθ_N = 826.32 km; R_F = 864.75 km → slant swath S_R = 38.44 km.</step>
+      <step>Ground swath S_gR = R_E(γ_F − γ_N) = 6378 · 0.8876° · π/180 = <b>98.8 km</b>. Average incidence ≈ 22.85° ≈ 23°.</step>
+    </x-steps>
+    <x-ex id="u02-2a" ans="98.8" tol="0.3" lvl="Intermediate">With γ_N = 2.1874° and γ_F = 3.0750°, R_E = 6378 km: ground swath in km?
+      <hint>S_gR = R_E (γ_F − γ_N) in radians.</hint><sol>6378 × 0.8876 × π/180 = 98.8 km.</sol></x-ex>
+  </div>
+</section>
+
+<section class="lesson" data-title="Range resolution: slant and ground" data-short="Range resolution" data-badge="CONCEPT" data-time="20 min" data-level="Beginner"
+  data-sub="Two echoes are separated when their compressed pulses do not overlap: ρᵣ = c/2B in slant range, c/(2B sinθ) on the ground.">
+  <div class="stage" data-widget="rangeres"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>Range is measured with a clock. Two targets are seen as two when their echoes arrive far enough apart in time; after compression an echo lasts about 1/B, so the bandwidth decides.</p></div>
+    <div class="s-key">ρᵣ = c/2B: only the bandwidth matters, not the distance.</div>
+    <ul class="s-learn"><li>Why the factor 2 (two-way)</li><li>Ground range resolution depends on θ</li><li>ERS-1: 9.68 m slant → 29.3 m … 21.8 m ground</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">BASIC</span>Constant slant-range resolution</h2>
+    <x-f name="Slant and ground range resolution" tag="RESULT">
+      \h{rhor}{\delta_R}=\frac{c\,\tau_c}{2}=\frac{\h{c}{c}}{2\h{B}{B}},\qquad \h{rhog}{\delta_{gR}}=\frac{c}{2B}\,\frac{1}{\sin\h{theta}{\theta}}
+      <note>τ_c ≈ 1/B is the compressed pulse length. ERS-1, B = 15.5 MHz: δ_R = 9.68 m; θ from 19.3° (near) to 26.4° (far) → δ_gR from 29.3 m to 21.8 m.</note>
+      <m>dR = c/(2*B); dgR = dR./sin(theta);</m>
+    </x-f>
+    <h2><span class="lv core">CORE</span>Slant range or ground range?</h2>
+    <p><b>Slant-range data</b>: each pixel is a real measurement, but the geometry is distorted with respect to a map. <b>Ground-range data</b>: correct map geometry, but interpolated values are correlated, and more so at near range (fewer real measurements per unit length). Features clear at far range can become nearly invisible at near range. For long-range airborne systems these effects are smaller (grazing angles, small change of θ).</p>
+    <x-ex id="u02-3a" ans="9.68" tol="0.02" lvl="Basic">ERS-1 bandwidth B = 15.5 MHz. Slant-range resolution in metres?
+      <hint>c/2B.</hint><sol>3·10⁸/(2·15.5·10⁶) = 9.68 m.</sol></x-ex>
+    <x-ex id="u02-3b" ans="21.8" tol="0.15" lvl="Basic">Same system at far range, θ = 26.38°. Ground-range resolution?
+      <hint>Divide by sin θ.</hint><sol>9.68/sin 26.38° = 9.68/0.4444 = 21.8 m.</sol></x-ex>
+  </div>
+</section>
+
+<section class="lesson" data-title="Real Aperture Radar and its azimuth limit" data-short="Real aperture limit" data-badge="CONCEPT" data-time="15 min" data-level="Beginner"
+  data-sub="With only the real beam, azimuth resolution is the footprint ψₐR: kilometres from space. To get 25 m you would need a 1.9 km antenna.">
+  <div class="stage" data-widget="rar"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>A Real Aperture Radar (RAR) uses only the amplitude of each echo. Two targets in the same beam at the same range give one echo: azimuth resolution is the beam footprint.</p></div>
+    <div class="s-key">RAR: rₐ = ψₐR = λR/dₐ grows with range.</div>
+    <ul class="s-learn"><li>Footprint = λR/dₐ</li><li>ERS-1: 4.7–4.9 km</li><li>Why a 1916 m antenna is unfeasible</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">BASIC</span>RAR azimuth resolution</h2>
+    <x-f name="RAR azimuth resolution" tag="RESULT">
+      r_a=\h{psia}{\psi_a}\h{R}{R}=\frac{\h{lambda}{\lambda}}{\h{da}{d_a}}R
+      <note>ERS-1, ψₐ = 0.00567 rad: r_aN = 4.685 km at R_N = 826.3 km, r_aF = 4.903 km at R_F = 864.75 km, while range resolution is ~20–30 m.</note>
+      <m>ra = lambda/da*R;</m>
+    </x-f>
+    <p>To match the ground-range resolution (25 m) at R = 845 km: dₐ = λR/25 = 0.0567·845000/25 = <b>1916 m</b>. Unfeasible antenna dimension in azimuth!</p>
+    <x-ex id="u02-4a" ans="1916" tol="5" lvl="Basic">Which antenna length dₐ (m) would give rₐ = 25 m at R = 845 km with λ = 5.67 cm?
+      <hint>dₐ = λR/rₐ.</hint><sol>0.0567 × 845000 / 25 = 1916 m.</sol></x-ex>
+  </div>
+</section>
+
+<section class="lesson" data-title="Doppler frequency and the azimuth chirp" data-short="Doppler chirp" data-badge="ANIMATION" data-time="25 min" data-level="Intermediate"
+  data-sub="As the platform passes, the range to a point changes quadratically: the echo phase is a chirp in slow time, with linear Doppler.">
+  <div class="stage" data-widget="doppler"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>Approaching: the echo frequency goes up; abeam: no shift; leaving: it goes down. The Doppler history of a point is a straight line in time — an azimuth chirp, just like the transmitted range chirp.</p></div>
+    <div class="s-key">R(x) ≈ R₀ + x²/2R₀ → phase −4πR/λ → linear FM in azimuth.</div>
+    <ul class="s-learn"><li>f_D = −2Ṙ/λ</li><li>Doppler rate Kₐ = 2V²/λR₀</li><li>Doppler band B_d = 2V/dₐ</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">BASIC</span>Doppler frequency</h2>
+    <p>Transmitted pulse s_T(t) = rect_τ(t)cos(2πf_c t). The echo from a target at range R(t) = R₀ + v_R t (radial velocity v_R) is delayed by 2R/c, and its carrier becomes cos[2πf_c t − 4πR₀/λ − 2π(2v_R/λ)t]: the frequency is shifted by</p>
+    <x-f name="Doppler frequency" tag="DEFINITION">
+      \h{fd}{f_D}=-\frac{2\dot R}{\h{lambda}{\lambda}}=-\frac{2v_R}{\lambda}
+      <note>SAR obtains azimuth resolution by exploiting the Doppler frequency induced by the relative motion.</note>
+      <m>fd = -2*vR/lambda;</m>
+    </x-f>
+    <h2><span class="lv core">CORE</span>Spatial chirp in azimuth</h2>
+    <x-f name="Range history and azimuth phase (flat Earth, broadside)" tag="RESULT">
+      R(x)=\sqrt{\h{R0}{R_0}^2+x^2}\approx R_0+\frac{x^2}{2R_0},\qquad \phi(x)=-\frac{4\pi R_0}{\lambda}-\frac{2\pi x^2}{\lambda R_0}
+      <note>With x = V t: f_D(t) = −2V²t/(λR₀) = −Kₐ t. Kₐ = 2V²/(λR₀) is the Doppler rate (FM rate); β = π·(1/2)d²φ/dx² gives β/π = 2/(λR₀) in space.</note>
+      <m>R = sqrt(R0^2 + (V*t).^2);  s = exp(-1j*4*pi*R/lambda);</m>
+    </x-f>
+    <x-f name="Doppler bandwidth (frequency approach)" tag="RESULT">
+      f_{d,\max}=\frac{2V}{\lambda}\sin\frac{\lambda}{2d_a}\approx\frac{V}{d_a},\qquad \h{Bd}{B_d}=f_{d,\max}-f_{d,\min}=\frac{2\h{V}{V}}{\h{da}{d_a}}=\h{Ka}{K_a}\h{Ta}{T_a}
+      <note>Position A (entering the beam) → max radial velocity, f_d,max; B (closest approach) → 0; C (leaving) → f_d,min.</note>
+      <m>Bd = 2*V/da;</m>
+    </x-f>
+    <x-ex id="u02-5a" ans="16.734" tol="0.01" lvl="Intermediate">Airborne SAR (Lab 6): V = 120 m/s, λ = 3 cm, R₀ = 57368.6 m. Doppler rate Kₐ in Hz/s?
+      <hint>2V²/(λR₀).</hint><sol>2·14400/(0.03·57368.6) = 16.734 Hz/s.</sol></x-ex>
+    <x-ex id="u02-5b" ans="120" tol="0.1" lvl="Basic">Same SAR, dₐ = 2 m. Doppler bandwidth B_d in Hz?
+      <hint>2V/dₐ.</hint><sol>2·120/2 = 120 Hz (= Kₐ Tₐ = 16.734·7.171).</sol></x-ex>
+  </div>
+</section>
+
+<section class="lesson" data-title="Synthetic aperture and azimuth resolution" data-short="Azimuth resolution" data-badge="MATH" data-time="25 min" data-level="Intermediate"
+  data-sub="Coherent sum of the echoes along Ls = λR₀/dₐ gives a resolution dₐ/2, independent of range and wavelength.">
+  <div class="stage" data-widget="aperture"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>The radar records each echo with its phase while a point is in view. The path travelled meanwhile is the synthetic aperture; combining the echoes coherently is like having an antenna that long.</p></div>
+    <div class="s-key">Far targets have longer synthetic apertures: the resolution stays dₐ/2.</div>
+    <ul class="s-learn"><li>Ls = ψₐR₀ and Tₐ = Ls/V</li><li>δₐ = V/B_d = dₐ/2</li><li>Smaller antenna = better resolution (but…)</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">BASIC</span>Synthetic aperture concept</h2>
+    <p>As the radar moves a pulse is transmitted at each position; the echoes pass through the receiver and are recorded. The distance travelled while the same object is in view (inside the footprint) is the <b>synthetic aperture</b>. In SAR the <b>phase</b> of each echo is used.</p>
+    <x-f name="Synthetic aperture length and time" tag="DEFINITION">
+      \h{Ls}{D_s}=\h{psia}{\psi_a}\h{R0}{R_0}=\frac{\lambda R_0}{d_a},\qquad \h{Ta}{T_a}=\frac{D_s}{\h{V}{V}}
+      <note>Lab 6 airborne case: R₀ = 57.37 km, λ = 3 cm, dₐ = 2 m → Dₛ = 860.5 m, Tₐ = 7.171 s.</note>
+      <m>Ls = lambda*R0/da;  Ta = Ls/V;</m>
+    </x-f>
+    <h2><span class="lv core">CORE</span>Resolution after azimuth compression</h2>
+    <x-steps title="From Doppler bandwidth to resolution" delay="2">
+      <step>Slow-time signal bandwidth: B_d = 2V/dₐ.</step>
+      <step>After compression the azimuth time resolution is δtₐ = 1/B_d = dₐ/(2V).</step>
+      <step>Time and space along track are related by xₐ = V tₐ.</step>
+      <step>Azimuth spatial resolution: <b>δₐ = V δtₐ = V/B_d = dₐ/2</b>.</step>
+    </x-steps>
+    <x-f name="Stripmap azimuth resolution" tag="RESULT">
+      \h{rhoa}{\delta_a}=\frac{\lambda}{2\psi_a}=\frac{\h{da}{d_a}}{2}
+      <note>Spatial bandwidth (1/2π)(4π/λR₀)Dₛ = 2/dₐ cycles/m → resolution dₐ/2. Independent of R₀ and λ. For an orbital SAR the ground velocity is slower than the platform velocity, giving rₐ ≈ (R_E/(R_E+h))·dₐ/2.</note>
+      <m>delta_a = da/2;</m>
+    </x-f>
+    <p>Moving from near to far range the synthetic aperture increases and the focus parameter (chirp slope) decreases, so the maximum resolution is the same at all ranges: <b>constant azimuth resolution</b>.</p>
+    <x-ex id="u02-6a" ans="860.5" tol="1" lvl="Basic">λ = 3 cm, R₀ = 57368.6 m, dₐ = 2 m. Synthetic aperture length in metres?
+      <hint>λR₀/dₐ.</hint><sol>0.03·57368.6/2 = 860.5 m.</sol></x-ex>
+    <x-mcq id="u02-6b" answer="b">Halving the antenna length dₐ…
+      <opt>doubles the azimuth resolution cell</opt><opt>halves the azimuth resolution cell but doubles the Doppler bandwidth (higher PRF needed)</opt><opt>has no effect</opt>
+      <why>δₐ = dₐ/2 shrinks, but B_d = 2V/dₐ doubles, so PRF ≥ B_d must double (see unit 03).</why></x-mcq>
+  </div>
+</section>
+
+<section class="lesson" data-title="Squinted SAR, Doppler centroid and spectral aliasing" data-short="Squint & centroid" data-badge="MATH" data-time="25 min" data-level="Intermediate"
+  data-sub="Pointing the beam at a squint angle θ₀ shifts the Doppler band to f_DC = 2V sinθ₀/λ; with PRF sampling the centroid can alias.">
+  <div class="stage" data-widget="squint"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>Turn the antenna forward and every target is first seen while approaching: the whole Doppler history moves up in frequency. The PRF sampling folds the spectrum, so a large centroid looks like a small one.</p></div>
+    <div class="s-key">f_DC = 2V sinθ₀/λ; B_d = 2V cosθ₀/dₐ; δₐ = dₐ/(2cosθ₀).</div>
+    <ul class="s-learn"><li>Doppler centroid and its aliasing</li><li>Squinted resolution</li><li>General case δₐ = λ/(2Δθ cosθ₀)</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">BASIC</span>Squinted chirp</h2>
+    <p>With squint θ₀ the closest point is not in the beam: R(x) ≈ R₀/cosθ₀ − x sinθ₀ + cos²θ₀ x²/(2R₀). The linear term is a Doppler centroid (carrier), the quadratic term the chirp.</p>
+    <x-f name="Doppler centroid and squinted bandwidth" tag="RESULT">
+      \h{fdc}{f_{DC}}=\frac{2V}{\lambda}\sin\theta_0,\qquad \h{Bd}{B_d}=\frac{2V}{d_a}\cos\theta_0,\qquad \delta_a=\frac{d_a}{2}\frac{1}{\cos\theta_0}
+      <note>When θ₀ → π/2, δₐ → ∞: no resolution along track (forward-looking SAR cannot image).</note>
+      <m>fdc = 2*V*sin(th0)/lambda;  Bd = 2*V*cos(th0)/da;</m>
+    </x-f>
+    <h2><span class="lv core">CORE</span>Aliasing of the centroid</h2>
+    <p>The azimuth signal is sampled at the PRF, so its spectrum repeats every PRF. The measured centroid is only known modulo PRF: f_DC,meas = f_DC − k·PRF. The ambiguity number k must be resolved and compensated during processing.</p>
+    <x-f name="Azimuth resolution — general case" tag="RESULT">
+      B_d=\frac{4V}{\lambda}\cos\theta_0\sin\frac{\Delta\theta}{2}\approx\frac{2V\Delta\theta}{\lambda}\cos\theta_0,\qquad \delta_a=\frac{V}{B_d}=\frac{\lambda}{2\Delta\theta\cos\theta_0}
+      <note>Resolution depends on the overall observation angle Δθ. Stripmap: Δθ = ψₐ = λ/dₐ → δₐ = dₐ/(2cosθ₀).</note>
+    </x-f>
+    <x-ex id="u02-7a" ans="697.2" tol="1" lvl="Intermediate">Airborne SAR of Lab 6 (V = 120 m/s, λ = 3 cm) squinted by θ₀ = 5°. Doppler centroid f_DC in Hz?
+      <hint>2V sinθ₀/λ.</hint><sol>2·120·sin 5°/0.03 = 2·120·0.08716/0.03 = 697.2 Hz. With PRF = 1000 Hz the band [637, 757] Hz aliases: it appears around -302.8 Hz unless the ambiguity number k = 1 is resolved.</sol></x-ex>
+  </div>
+</section>
+
+<section class="lesson" data-title="Iso-range and iso-Doppler contours, range cell migration" data-short="Iso-lines & RCM" data-badge="CONCEPT" data-time="20 min" data-level="Intermediate"
+  data-sub="The image grid is made by circles of equal range and hyperbolas of equal Doppler; their curvature in time is range cell migration.">
+  <div class="stage" data-widget="isolines"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>A SAR pixel is the intersection of an iso-range line (same delay) and an iso-Doppler line (same frequency). Side-looking, they cross at right angles: a good grid. Forward-looking, they become parallel: ambiguous.</p></div>
+    <div class="s-key">Side-looking: orthogonal iso-lines, one intersection. Forward-looking: double intersections.</div>
+    <ul class="s-learn"><li>Iso-range circles, iso-Doppler hyperbolas</li><li>Why monostatic SAR cannot look forward</li><li>Range walk (linear) and curvature (quadratic)</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">BASIC</span>The image grid</h2>
+    <p><b>Iso-range</b>: points on the ground at the same slant range from the sensor (circles around the nadir point). <b>Iso-Doppler</b>: points with the same Doppler frequency (hyperbola-like lines around the flight path). SAR imaging needs enough angle separation and a single intersection. <b>Side-looking</b>: almost orthogonal lines, single intersection — good grid. <b>Forward-looking</b>: almost parallel lines, double intersections — monostatic SAR cannot image the forward area (possible solution: bistatic geometries).</p>
+    <h2><span class="lv core">CORE</span>Range cell migration (RCM)</h2>
+    <p>The variation of R with x affects the <b>phase</b> (R(x) − R(0) comparable with λ → the wanted azimuth chirp) and the <b>delay</b> (R(x) − R(0) comparable with the range resolution → the unwanted migration that must be compensated before phase compensation).</p>
+    <x-f name="Range cell migration" tag="RESULT">
+      R(t)-R(0)=-\frac{\lambda}{2}f_{DC}\,t-\frac{\lambda}{4}f_R\,t^2=\Delta r_1+\Delta r_q
+      <note>Δr₁: linear part = <b>range walk</b>, important in squinted geometries. Δr_q: quadratic part = <b>range curvature</b>. f_R = −2V²cos²θ₀/(λR₀).</note>
+    </x-f>
+    <x-mcq id="u02-8a" answer="a">Which part of the migration disappears for a non-squinted (broadside) stripmap SAR?
+      <opt>the linear range walk</opt><opt>the quadratic range curvature</opt><opt>both</opt>
+      <why>Walk ∝ f_DC ∝ sinθ₀ = 0 at broadside; the curvature remains.</why></x-mcq>
+  </div>
+</section>
+
+<section class="lesson" data-title="SAR point spread function and calibration" data-short="PSF & calibration" data-badge="CONCEPT" data-time="20 min" data-level="Intermediate"
+  data-sub="The image is the reflectivity convolved with a separable 2-D PSF; calibration uses point-like targets to measure it.">
+  <div class="stage" data-widget="psf"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>Image a single bright corner reflector: what comes out is not a dot but a small cross of sinc lobes. That is the system's fingerprint, the point spread function, and every pixel of the image is a blend of PSFs.</p></div>
+    <div class="s-key">E(x,R) = C(R)·S(x,R) ** h(x,R),  h = hₐ(x)·hᵣ(R).</div>
+    <ul class="s-learn"><li>The 2-D separable PSF</li><li>−3 dB width and sidelobes of the cuts</li><li>What calibration corrects</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">BASIC</span>Image = reflectivity ** PSF</h2>
+    <p>After range compression the echo of a scatterer with complex reflectivity S at azimuth x′ is E(x) = S K′(R) hᵣ(t − 2R/c) a((x − x′)/R) e^{−j4πR/λ}, with R ≈ R₀ + (λβ/4π)(x − x′)². Writing the processing filter l(x) = W(x/R₀) exp(jβx²) (a weighting plus removal of the quadratic phase) gives the <b>azimuth PSF</b> hₐ(x) = k(x) * l(x).</p>
+    <x-f name="SAR image model" tag="RESULT">
+      E(x,R)=C(R)\,S(x,R)**h(x,R),\qquad h(x,R)=h_a(x)\,h_r(R)
+      <note>The PSF is independent of position (it varies slowly in practice). For a uniform beam the processor gives a sinc of width set by FM rate 2/λR₀ and aperture R₀ψₐ.</note>
+    </x-f>
+    <h2><span class="lv core">CORE</span>Calibration</h2>
+    <p>Uncertainties in the real antenna pattern and processing motivate the direct measurement of the local PSF with point-like calibration targets (corner reflectors: range and azimuth profiles show the peak and sidelobes). For single-channel data the gain term C includes the range spreading loss, the range antenna pattern (aircraft roll), yaw bands and processor gains; for multichannel data also channel amplitude/phase balancing and cross-polarisation control.</p>
+    <x-ex id="u02-9a" ans="13.26" tol="0.05" lvl="Basic">A sinc PSF has first sidelobe at what level below the peak (dB, positive number)?
+      <hint>|sinc| first sidelobe ≈ 0.2172.</hint><sol>20 log₁₀(0.2172) = −13.26 dB.</sol></x-ex>
+  </div>
+</section>

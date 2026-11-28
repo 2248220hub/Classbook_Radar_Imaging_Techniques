@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 6 · Doppler chirp · Radar Imaging Techniques</title>
+<meta name="description" content="SAR image formation, focusing, autofocus, ISAR and SAR statistics, with annotated diagrams, worked numbers and MATLAB labs."><meta property="og:title" content="Lab 6 · Doppler chirp · Radar Imaging Techniques"><meta property="og:description" content="SAR image formation, focusing, autofocus, ISAR and SAR statistics, with annotated diagrams, worked numbers and MATLAB labs.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='7' y='5' width='26' height='30' rx='4' fill='%23cfe3b2' stroke='%231d1b18' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script>try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem("radar-imaging-techniques.theme"))||"light"}catch(e){}</script>
+</head>
+<body data-unit="L6" data-root="../">
+<header class="topbar">
+  <button class="iconbtn burger" data-act="burger" aria-label="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="brand" href="../index.html"><svg viewBox="0 0 40 40"><rect x="7" y="6" width="26" height="30" rx="3" fill="none" stroke="currentColor" stroke-width="2.4"/>
+<path d="M12 6v30" stroke="currentColor" stroke-width="2.2"/><circle cx="23" cy="17" r="5" fill="var(--green)" stroke="currentColor" stroke-width="2"/>
+<path d="M17 27h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="33" cy="7" r="3" fill="var(--c-orange)" stroke="currentColor" stroke-width="1.5"/></svg><span>Radar <mark>Imaging</mark></span></a>
+  <nav class="tabs"><a class="tab on" data-view="learn" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5.5C5 4 8.5 4 12 6c3.5-2 7-2 10-.5V19c-3-1.5-6.5-1.5-10 .5-3.5-2-7-2-10-.5z"/><path d="M12 6v13.5"/></svg><span>Learn</span></a><a class="tab" data-view="practice" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span>Practice</span></a><a class="tab" data-view="code" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M2.5 8.5h19M7 13l-2 2 2 2M11 17h5"/></svg><span>Code Lab</span></a><a class="tab" data-view="sheet" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 17.5h7M17.5 14v7"/></svg><span>Cheatsheet</span></a></nav>
+  <div class="search" data-act="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Search lessons &amp; formulas…</span><kbd>Ctrl K</kbd></div>
+  <div class="topkeys"><span class="stepk"><span class="kbd">←</span><span class="kbd">→</span> step ·</span> hover symbols</div>
+  <button class="iconbtn" data-act="theme" aria-label="dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+  <div class="credit"><div class="av">✦</div><div>open classbook<b>Radar Imaging Techniques</b></div></div>
+</header>
+<div class="layout">
+  <aside class="sidebar"><nav class="tree"></nav><div class="progress"></div></aside>
+  <main class="main">
+    <div class="stepper learnonly"><div class="stepper-h">IN THIS UNIT <small id="stepper-n"></small></div><div class="dots"></div></div>
+    <div class="card">
+      <div class="crumbs"><span>Lab 6 · Doppler chirp</span><span class="sep">/</span><span id="crumb-sub"></span></div>
+      <div class="learnonly">
+        <div class="titlebar"><h1 id="title"></h1>
+          <div class="badges"><span class="badge y" id="b-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> </span><span class="badge g" id="b-level"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="15" width="3.2" height="6" rx="1"/><rect x="8.5" y="11" width="3.2" height="10" rx="1"/><rect x="14" y="7" width="3.2" height="14" rx="1"/><rect x="19.5" y="3" width="2.5" height="18" rx="1" opacity=".35"/></svg> </span><span class="badge p" id="b-steps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg> </span></div>
+        </div>
+        <p class="subtitle" id="subtitle"></p>
+        <section class="lesson" data-title="Lab 6 · The azimuth (Doppler) chirp of a stripmap SAR" data-short="Azimuth signal" data-badge="LAB" data-time="25 min" data-level="Intermediate"
+  data-sub="H = 5 km, ψ = 5°, λ = 3 cm, dₐ = 2 m, V = 120 m/s, PRF = 1000 Hz: compute R₀, Tₐ, Kₐ, B_d and read them in the professor's raw signal.">
+  <div class="stage" data-widget="azsig"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>One range cell of a stripmap SAR, already range-compressed and migration-corrected, contains an azimuth chirp. Before compressing it, check every parameter of the chirp from the geometry, then measure it in the data.</p></div>
+    <div class="s-key">R₀ = 57368.6 m, Tₐ = 7.171 s, Kₐ = 16.734 Hz/s, B_d = 120 Hz, PRF/B_d = 8.3.</div>
+    <ul class="s-learn"><li>Derived quantities step by step</li><li>Doppler rate estimated by a parabola fit of the phase</li><li>No Doppler aliasing (PRF ≫ B_d)</li></ul>
+  </aside>
+  <div class="prose">
+    <div class="xsteps" data-delay="2"><div class="xs-h"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>DERIVED QUANTITIES</span><span class="sp"></span><span class="xs-n"></span></div><ol><li>R₀ = H/sin ψ = 5000/sin 5° = <b>57368.6 m</b>.</li><li>θₐ = λ/dₐ = 0.015 rad → Ls = R₀θₐ = <b>860.5 m</b> → Tₐ = Ls/V = <b>7.171 s</b>.</li><li>Kₐ = 2V²/(λR₀) = <b>16.734 Hz/s</b>; B_d = 2V/dₐ = <b>120 Hz</b> = KₐTₐ.</li><li>PRF/B_d = 1000/120 = 8.3: no Doppler aliasing. Expected resolution 1/B_d = 8.3 ms → <b>dₐ/2 = 1 m</b> along track.</li></ol><div class="xs-btns"><button class="btn xs-prev">◀</button><button class="btn primary xs-next">next step ▶</button><button class="btn xs-play">▶ play</button><button class="btn xs-all">show all</button></div></div>
+    <div class="formula" data-name="Azimuth signal of one range cell"><div class="f-head"><span class="t">RESULT</span>Azimuth signal of one range cell<span class="hint">hover the symbols ↓</span></div><div class="tex">s(t_a)=\text{rect}_{T_a}(t_a)\,e^{-j\frac{4\pi}{\lambda}\sqrt{R_0^2+(Vt_a)^2}}\approx e^{-j\frac{4\pi R_0}{\lambda}}e^{-j\pi K_at_a^2}</div><div class="f-note">Phase fit: polyfit(t, unwrap(angle(s)), 2) gives p(1) = −πKₐ; the sign tells the direction of the chirp in the file.</div><div class="codebox"><div class="cb-tabs"><button data-lang="m" data-file="" class="on">MATLAB</button><span class="fn"></span><button class="copy">copy</button></div><pre data-lang="m"><code>ph = unwrap(angle(s(on)));  p = polyfit(t(on), ph, 2);  Ka_est = p(1)/pi;</code></pre></div></div>
+  </div>
+</section>
+
+<section class="lesson" data-title="Lab 6 · Compression: matched filter (time, frequency) and dechirping" data-short="Compression" data-badge="LAB" data-time="30 min" data-level="Intermediate"
+  data-sub="Three ways to compress the azimuth chirp, same result: a sinc of −3 dB width 0.886·dₐ/2 = 0.88 m.">
+  <div class="stage" data-widget="azcomp"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>The same three tools of Lab 2, now along slow time: convolution with the conjugate reversed chirp, product of spectra, or multiplication by the conjugate chirp followed by an FFT.</p></div>
+    <div class="s-key">−3 dB width 0.88 m, −4 dB width 1.01 m ≈ dₐ/2.</div>
+    <ul class="s-learn"><li>conv(s, h, 'same') vs ifft(fft·fft)</li><li>Dechirping: tone frequency → position −fV/Kₐ</li><li>Measure the widths by interpolation</li></ul>
+  </aside>
+  <div class="prose">
+    <div class="formula" data-name="Theoretical compressed signal"><div class="f-head"><span class="t">RESULT</span>Theoretical compressed signal<span class="hint">hover the symbols ↓</span></div><div class="tex">|y(t)|=(T_a-|t|)\left|\text{sinc}[K_at(T_a-|t|)]\right|,\qquad x=Vt</div><div class="f-note">Same formula as the range chirp of Lab 2 with μ → Kₐ, τ → Tₐ. −3 dB width of a sinc = 0.886/B_d in time → 0.886·V/B_d = 0.886 m.</div><div class="codebox"><div class="cb-tabs"><button data-lang="m" data-file="" class="on">MATLAB</button><span class="fn"></span><button class="copy">copy</button></div><pre data-lang="m"><code>h = conj(fliplr(ref));  y_t = conv(s, h, 'same');                % time domain
+y_f = ifft(fft(s,L).*fft(h,L));  y_f = y_f(M+1:M+N);            % frequency domain
+d = s.*exp(-1j*pi*sgn*Ka*t.^2);  D = fftshift(fft(d, 8*N));      % dechirping</code></pre></div></div>
+    <div class="ex" id="L6-2a" data-ans="0.886" data-tol="0.01"><div class="ex-h">EXERCISE <span class="lvl">Basic</span></div><div class="ex-q">−3 dB width (m) of the compressed response for dₐ = 2 m?</div><div class="ex-in"><input placeholder="your answer"> <button class="btn go check">Check</button><span class="ex-res"></span></div><details><summary>Hint</summary>0.886·dₐ/2.</details><details><summary>Full solution</summary>0.886 × 1 = 0.886 m (the script measures 0.88 m; −4 dB width 1.01 m).</details></div>
+  </div>
+</section>
+
+<section class="lesson" data-title="Lab 6 · Code and results" data-short="Results" data-badge="LAB" data-time="10 min" data-level="Beginner"
+  data-sub="The complete script and the table of results to present.">
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>The same script works on the professor's .mat file (choose it in the dialog) or simulates the signal if no file is selected.</p></div>
+    <div class="s-key">Time and frequency matched filters coincide; dechirping gives the same width.</div>
+    <ul class="s-learn"><li>Run the script</li><li>Read the printed values</li></ul>
+  </aside>
+  <div class="prose">
+    <div class="codebox"><div class="cb-tabs"><button data-lang="m" data-file="doppler_chirp_compression.m" class="on">MATLAB</button><span class="fn">doppler_chirp_compression.m</span><button class="copy">copy</button></div><pre data-lang="m"><code>%% Exercise 2 - Doppler (azimuth) chirp compression
+% Stripmap SAR, null squint. The signal of ONE range cell (already range compressed
+% and range-migration corrected) is an azimuth chirp. We compress it with:
+%   1) matched filter in the time domain        (minimum objective)
+%   2) matched filter in the frequency domain
+%   3) dechirping
+% and we check that the along-track resolution is da/2.
+clear all
+close all
+clc
+
+%% 1) System parameters (from the text of the exercise)
+H      = 5000;          % platform altitude [m]
+psi    = 5*pi/180;      % grazing angle [rad]
+lambda = 0.03;          % wavelength [m]
+da     = 2;             % antenna length in azimuth [m]
+V      = 120;           % platform speed [m/s]
+PRF    = 1000;          % pulse repetition frequency [Hz]
+
+%% 2) Derived quantities (theory)
+R0      = H/sin(psi);           % closest approach distance [m]
+theta_a = lambda/da;            % azimuth beamwidth [rad]
+Ls      = R0*theta_a;           % synthetic aperture length [m]
+Ta      = Ls/V;                 % illumination (synthetic aperture) time [s]
+Ka      = 2*V^2/(lambda*R0);    % Doppler rate [Hz/s]
+Bd      = 2*V/da;               % Doppler bandwidth [Hz]  (= Ka*Ta)
+dx      = da/2;                 % expected along-track resolution [m]
+
+fprintf('R0 = %.1f m\n', R0)
+fprintf('Ls = %.1f m,  Ta = %.3f s\n', Ls, Ta)
+fprintf('Ka = %.3f Hz/s,  Bd = %.1f Hz (Ka*Ta = %.1f Hz)\n', Ka, Bd, Ka*Ta)
+fprintf('PRF / Bd = %.1f  (PRF &gt; Bd: no Doppler aliasing)\n', PRF/Bd)
+fprintf('Expected resolution: %.4f s in time, %.2f m along track\n', 1/Bd, dx)
+
+%% 3) Load the raw signal given by the professor
+[file, folder] = uigetfile('*.mat', 'Select the raw signal file');
+if isequal(file, 0)
+    % no file selected -&gt; simulate the same kind of signal (target at t = 0)
+    disp('No file selected: using a simulated signal')
+    Nsim = 8192;
+    t  = (-Nsim/2:Nsim/2-1)/PRF;
+    R  = sqrt(R0^2 + (V*t).^2);                         % distance radar-target
+    s  = exp(-1j*4*pi*R/lambda) .* (abs(V*t) &lt;= Ls/2);  % azimuth chirp inside the beam
+    s  = s + 0.1*(randn(size(t)) + 1j*randn(size(t)))/sqrt(2);   % some noise
+else
+    data  = load(fullfile(folder, file));   % struct with the variables in the file
+    names = fieldnames(data);
+    disp('Variables in the file:'), disp(names)
+    s = double(data.(names{1}));            % take the first variable
+    s = s(:).';                             % make it a row vector
+end
+
+N = length(s);
+t = (-N/2:N/2-1)/PRF;                       % slow time axis [s], centred on 0
+x = V*t;                                    % along-track position [m]
+
+figure(1)
+subplot(2,1,1)
+plot(t, real(s))
+xlabel('Slow time (s)'), ylabel('Re\{s\}')
+title('Raw azimuth signal (real part)')
+grid on
+subplot(2,1,2)
+plot(t, abs(s))
+xlabel('Slow time (s)'), ylabel('|s|')
+title('Amplitude: the target is inside the beam for Ta seconds')
+grid on
+
+%% 4) Look at the Doppler: phase, instantaneous frequency, spectrum
+on  = abs(s) &gt; 0.5*max(abs(s));             % samples where the target is illuminated
+ph  = unwrap(angle(s(on)));
+p   = polyfit(t(on), ph, 2);                % phase = pi*Ka*t^2 + ...
+Ka_est = p(1)/pi;
+fprintf('Doppler rate estimated from the data: %.3f Hz/s (theory -%.3f)\n', Ka_est, Ka)
+sgn = sign(Ka_est);                         % sign of the chirp in the file (normally -1)
+
+fd = diff(unwrap(angle(s)))*PRF/(2*pi);     % instantaneous Doppler frequency [Hz]
+
+figure(2)
+plot(t(2:end), fd, '.')
+hold on
+plot(t, sgn*Ka*t, 'r', 'LineWidth', 1.5)
+xlabel('Slow time (s)'), ylabel('Doppler frequency (Hz)')
+title('Instantaneous Doppler frequency: a straight line (azimuth chirp)')
+legend('from the data', 'theory  sgn\cdotK_a t')
+axis([t(1) t(end) -100 100])
+grid on
+
+S  = fftshift(fft(s));
+fa = (-N/2:N/2-1)*PRF/N;                    % Doppler frequency axis [Hz]
+figure(3)
+plot(fa, 20*log10(abs(S)/max(abs(S))))
+xlabel('Doppler frequency (Hz)'), ylabel('dB')
+title('Spectrum of the raw signal: Doppler band B_d around 0 Hz')
+axis([-PRF/2 PRF/2 -40 0])
+grid on
+
+%% 5) Reference chirp (what we expect from one target at t = 0)
+M   = round(Ta/2*PRF);
+tr  = (-M:M)/PRF;                           % reference lasts Ta, odd length
+ref = exp(1j*pi*sgn*Ka*tr.^2);
+
+figure(4)
+plot(tr, real(ref))
+xlabel('Slow time (s)'), ylabel('Re\{ref\}')
+title('Reference azimuth chirp (duration T_a)')
+grid on
+
+%% 6) Matched filter in the TIME domain (minimum objective)
+h   = conj(fliplr(ref));                    % impulse response h(t) = ref*(-t)
+y_t = conv(s, h, 'same');                   % output aligned with t
+
+%% 7) Matched filter in the FREQUENCY domain
+L   = N + length(h) - 1;                    % zero padding to avoid circular wrap
+Y   = fft(s, L) .* fft(h, L);               % product of spectra = convolution
+y_full = ifft(Y);
+y_f = y_full(M+1 : M+N);                    % keep the same samples as 'same'
+
+fprintf('Time vs frequency matched filter: max difference = %.2e\n', max(abs(y_t - y_f))/max(abs(y_t)))
+
+% step 6 and step 7 on the SAME graph (simple lines, different colours)
+[~, kp] = max(abs(y_t));
+xp = x(kp);                                 % position of the target (peak) [m]
+
+figure(5)
+subplot(2,1,1)
+plot(x, abs(y_t)/max(abs(y_t)), 'b', 'LineWidth', 2.5)
+hold on
+plot(x, abs(y_f)/max(abs(y_f)), 'r--', 'LineWidth', 1.5)
+xlabel('Along-track position x = V t (m)'), ylabel('Normalised amplitude')
+title('Step 6 (time domain) vs Step 7 (frequency domain): the two lines overlap')
+legend('Step 6: conv in time', 'Step 7: FFT product')
+axis([xp-10 xp+10 0 1.05])
+grid on
+subplot(2,1,2)
+plot(x, 20*log10(abs(y_t)/max(abs(y_t))), 'b', 'LineWidth', 2.5)
+hold on
+plot(x, 20*log10(abs(y_f)/max(abs(y_f))), 'r--', 'LineWidth', 1.5)
+xlabel('Along-track position x = V t (m)'), ylabel('dB')
+title('Same comparison in dB: main lobe and sidelobes identical')
+legend('Step 6: conv in time', 'Step 7: FFT product')
+axis([xp-10 xp+10 -40 1])
+grid on
+
+%% 8) Dechirping
+d   = s .* exp(-1j*pi*sgn*Ka*t.^2);         % multiply by the conjugate chirp -&gt; a tone
+Nz  = 8*N;                                  % zero padding to sample the spectrum finely
+D   = fftshift(fft(d, Nz));
+fd2 = (-Nz/2:Nz/2-1)*PRF/Nz;                % frequency of the tone [Hz]
+x_dech = -fd2/(sgn*Ka)*V;                   % tone frequency -&gt; along-track position [m]
+
+%% 9) Results and resolution
+yt_dB = 20*log10(abs(y_t)/max(abs(y_t)));
+yf_dB = 20*log10(abs(y_f)/max(abs(y_f)));
+D_dB  = 20*log10(abs(D)/max(abs(D)));
+
+% theoretical compressed signal (same formula of the range chirp, EX2)
+tt   = linspace(-0.1, 0.1, 4001);
+arg  = Ka*tt.*(Ta - abs(tt));
+y_th = (Ta - abs(tt)) .* sin(pi*arg)./(pi*arg);
+y_th(arg == 0) = Ta;
+yth_dB = 20*log10(abs(y_th)/max(abs(y_th)));
+
+fprintf('Target found at x = %.2f m (t = %.3f s)\n', xp, xp/V)
+
+figure(6)
+plot(x, yt_dB, 'b.-')
+hold on
+plot(x, yf_dB, 'ro')
+plot(xp + V*tt, yth_dB, 'k')
+plot(xp + [-10 10], [-3 -3], 'g--')
+xlabel('Along-track position x = V t (m)'), ylabel('dB')
+title('Compressed signal: matched filter')
+legend('time domain', 'frequency domain', 'theory', '-3 dB')
+axis([xp-10 xp+10 -40 1])
+grid on
+
+figure(7)
+plot(x_dech, D_dB, 'm.-')
+hold on
+plot(xp + V*tt, yth_dB, 'k')
+plot(xp + [-10 10], [-3 -3], 'g--')
+xlabel('Along-track position x = -V f / K_a (m)'), ylabel('dB')
+title('Compressed signal: dechirping')
+legend('dechirping', 'theory', '-3 dB')
+axis([xp-10 xp+10 -40 1])
+grid on
+
+% measured widths: interpolate |output| on a fine grid around the peak
+% (-3 dB in amplitude = 10^(-3/20) = 0.708,  -4 dB = 10^(-4/20) = 0.631)
+[~, k0] = max(abs(y_t));
+xi = x(k0) + linspace(-5, 5, 20001);
+a  = interp1(x, abs(y_t)/max(abs(y_t)), xi);
+w3_mf = max(xi(a &gt;= 0.708)) - min(xi(a &gt;= 0.708));
+w4_mf = max(xi(a &gt;= 0.631)) - min(xi(a &gt;= 0.631));
+
+[xs, ord] = sort(x_dech);                   % x axis of dechirping (sorted)
+Ds = abs(D(ord))/max(abs(D));
+[~, k0] = max(Ds);
+xi = xs(k0) + linspace(-5, 5, 20001);
+a  = interp1(xs, Ds, xi);
+w3_de = max(xi(a &gt;= 0.708)) - min(xi(a &gt;= 0.708));
+
+fprintf('\nAlong-track resolution\n')
+fprintf('  theory   : da/2 = %.2f m  (-3 dB width of sinc = 0.886*da/2 = %.2f m)\n', dx, 0.886*dx)
+fprintf('  MF time  : -3 dB width = %.2f m,  -4 dB width = %.2f m\n', w3_mf, w4_mf)
+fprintf('  dechirp  : -3 dB width = %.2f m\n', w3_de)</code></pre></div>
+    <table><tr><th>quantity</th><th>value</th></tr><tr><td>R₀</td><td>57368.6 m</td></tr><tr><td>Ls, Tₐ</td><td>860.5 m, 7.171 s</td></tr>
+      <tr><td>Kₐ, B_d</td><td>16.734 Hz/s, 120 Hz</td></tr><tr><td>PRF/B_d</td><td>8.3</td></tr>
+      <tr><td>−3 dB width (MF)</td><td>0.88 m (theory 0.886 m)</td></tr><tr><td>−4 dB width (MF)</td><td>1.01 m ≈ dₐ/2</td></tr></table>
+    <a class="xlink back" href="../04. Focusing RDA/index.html#s7"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span><small>THE THEORY · BACK TO THE LESSON</small>Theory: azimuth compression in the RDA</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></svg></a>
+  </div>
+</section>
+
+      </div>
+      <div class="view v-practice"><h1 style="margin:6px 0 2px">Practice</h1><p class="subtitle">Every exercise and quick check of this unit in one place. Numbers are checked to about 1%; fractions like 1/3 are accepted.</p></div>
+      <div class="view v-code"><h1 style="margin:6px 0 2px">Code Lab</h1><p class="subtitle">Every MATLAB snippet of this unit. Full, tested files are in the <code>code</code> folder next to this page.</p></div>
+      <div class="view v-sheet"><h1 style="margin:6px 0 2px">Cheatsheet</h1><p class="subtitle">All the formulas and definitions of this unit. Hover any symbol for its name, meaning and code.</p></div>
+    </div>
+  </main>
+  <aside class="right learnonly">
+    <div class="rcard">
+      <div class="rtop"><span id="r-step"></span><span class="badge" id="r-badge"></span></div>
+      <h2 id="r-title"></h2>
+      <div id="r-body"></div>
+      <div class="keyidea" id="r-key"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3c.5 4 2 5.5 6 6-4 .5-5.5 2-6 6-.5-4-2-5.5-6-6 4-.5 5.5-2 6-6zM18.5 15.5c.2 1.6.9 2.3 2.5 2.5-1.6.2-2.3.9-2.5 2.5-.2-1.6-.9-2.3-2.5-2.5 1.6-.2 2.3-.9 2.5-2.5z"/></svg><b>KEY IDEA</b><span id="r-key-t"></span></div>
+      <div class="navbtns"><button class="btn back" id="r-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> Back</button><button class="btn next" id="r-next"><span id="r-next-t">Next</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+    </div>
+    <div class="rcard"><div class="rtop">YOU'LL LEARN</div><ul class="learn" id="r-learn"></ul></div>
+  </aside>
+</div>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/katex/auto-render.min.js"></script>
+<script src="../assets/js/course.js"></script>
+<script src="../assets/js/plot.js"></script>
+<script src="../assets/js/symbols-common.js"></script>
+<script src="widgets.js"></script>
+<script src="../assets/js/app.js"></script>
+</body></html>

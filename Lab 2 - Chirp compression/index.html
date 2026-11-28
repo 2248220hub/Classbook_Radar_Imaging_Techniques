@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 2 · Chirp compression · Radar Imaging Techniques</title>
+<meta name="description" content="SAR image formation, focusing, autofocus, ISAR and SAR statistics, with annotated diagrams, worked numbers and MATLAB labs."><meta property="og:title" content="Lab 2 · Chirp compression · Radar Imaging Techniques"><meta property="og:description" content="SAR image formation, focusing, autofocus, ISAR and SAR statistics, with annotated diagrams, worked numbers and MATLAB labs.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='7' y='5' width='26' height='30' rx='4' fill='%23cfe3b2' stroke='%231d1b18' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script>try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem("radar-imaging-techniques.theme"))||"light"}catch(e){}</script>
+</head>
+<body data-unit="L2" data-root="../">
+<header class="topbar">
+  <button class="iconbtn burger" data-act="burger" aria-label="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="brand" href="../index.html"><svg viewBox="0 0 40 40"><rect x="7" y="6" width="26" height="30" rx="3" fill="none" stroke="currentColor" stroke-width="2.4"/>
+<path d="M12 6v30" stroke="currentColor" stroke-width="2.2"/><circle cx="23" cy="17" r="5" fill="var(--green)" stroke="currentColor" stroke-width="2"/>
+<path d="M17 27h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="33" cy="7" r="3" fill="var(--c-orange)" stroke="currentColor" stroke-width="1.5"/></svg><span>Radar <mark>Imaging</mark></span></a>
+  <nav class="tabs"><a class="tab on" data-view="learn" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5.5C5 4 8.5 4 12 6c3.5-2 7-2 10-.5V19c-3-1.5-6.5-1.5-10 .5-3.5-2-7-2-10-.5z"/><path d="M12 6v13.5"/></svg><span>Learn</span></a><a class="tab" data-view="practice" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span>Practice</span></a><a class="tab" data-view="code" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M2.5 8.5h19M7 13l-2 2 2 2M11 17h5"/></svg><span>Code Lab</span></a><a class="tab" data-view="sheet" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 17.5h7M17.5 14v7"/></svg><span>Cheatsheet</span></a></nav>
+  <div class="search" data-act="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Search lessons &amp; formulas…</span><kbd>Ctrl K</kbd></div>
+  <div class="topkeys"><span class="stepk"><span class="kbd">←</span><span class="kbd">→</span> step ·</span> hover symbols</div>
+  <button class="iconbtn" data-act="theme" aria-label="dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+  <div class="credit"><div class="av">✦</div><div>open classbook<b>Radar Imaging Techniques</b></div></div>
+</header>
+<div class="layout">
+  <aside class="sidebar"><nav class="tree"></nav><div class="progress"></div></aside>
+  <main class="main">
+    <div class="stepper learnonly"><div class="stepper-h">IN THIS UNIT <small id="stepper-n"></small></div><div class="dots"></div></div>
+    <div class="card">
+      <div class="crumbs"><span>Lab 2 · Chirp compression</span><span class="sep">/</span><span id="crumb-sub"></span></div>
+      <div class="learnonly">
+        <div class="titlebar"><h1 id="title"></h1>
+          <div class="badges"><span class="badge y" id="b-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> </span><span class="badge g" id="b-level"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="15" width="3.2" height="6" rx="1"/><rect x="8.5" y="11" width="3.2" height="10" rx="1"/><rect x="14" y="7" width="3.2" height="14" rx="1"/><rect x="19.5" y="3" width="2.5" height="18" rx="1" opacity=".35"/></svg> </span><span class="badge p" id="b-steps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg> </span></div>
+        </div>
+        <p class="subtitle" id="subtitle"></p>
+        <section class="lesson" data-title="Lab 2 · Matched filter compression" data-short="Matched filter" data-badge="LAB" data-time="30 min" data-level="Intermediate"
+  data-sub="Convolving the chirp with h(t) = k c*(−t) compresses a 1 µs pulse into a sinc of width ≈ 1/B, with peak gain √(Bτ).">
+  <div class="stage" data-widget="mf"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>Transmitting a chirp of duration τ is like transmitting a pulse of duration τ_c ≈ 1/B with a much higher amplitude: same energy, squeezed in time. The matched filter does the squeezing and maximises SNR in white noise.</p></div>
+    <div class="s-key">g(t) = √(Bτ)(1 − |t|/τ) sinc[πμt(τ − |t|)] ≈ √(Bτ) sinc(πBt)</div>
+    <ul class="s-learn"><li>Energy conservation: P_po/P_pi = τ/τ_c ≈ Bτ</li><li>Matched filter H(f) = kC*(f)</li><li>−4 dB width = 1/B ≈ 0.0075 µs</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">BASIC</span>Pulse compression</h2>
+    <p>E_o = E_i ⇒ P_po τ_c = P_pi τ ⇒ P_po/P_pi = τ/τ_c ≈ τB. Techniques: <b>matched filtering</b> and <b>dechirping</b>.</p>
+    <div class="formula" data-name="Matched filter and its output"><div class="f-head"><span class="t">RESULT</span>Matched filter and its output<span class="hint">hover the symbols ↓</span></div><div class="tex">h(t)=k\,c^*(-t),\ k=\sqrt\mu\ (H(f_0)=1),\qquad g(t)=\sqrt{B\tau}\left(1-\frac{|t|}{\tau}\right)\text{sinc}[\pi\mu t(\tau-|t|)],\ |t|\le\tau</div><div class="f-note">Best SNR with AWGN. For high compression ratio: g(t) ≈ √(Bτ)·sinc(πBt) (amplitude in the normalisation k = √μ). Case study: B = 133.5 MHz, τ = 1 µs, N = 8192 → main-lobe width at −4 dB equal to 1/B ≈ 0.0075 µs.</div><div class="codebox"><div class="cb-tabs"><button data-lang="m" data-file="" class="on">MATLAB</button><span class="fn"></span><button class="copy">copy</button></div><pre data-lang="m"><code>h = sqrt(mi)*exp(-1j*pi*mi*(-t).^2);  w = conv(c, h);   % then multiply by T_c</code></pre></div></div>
+    <p>Discrete time: g(t_m) = ∫c_R(τ)h(t_m − τ)dτ ≈ T_c Σₙ c_R[n] h[m − n] = g[m]: the convolution sum times the sampling step T_c (that is why the script plots T_c·|w|).</p>
+    <div class="ex" id="L2-1a" data-ans="7.49" data-tol="0.03"><div class="ex-h">EXERCISE <span class="lvl">Basic</span></div><div class="ex-q">1/B for B = 133.5 MHz, in nanoseconds?</div><div class="ex-in"><input placeholder="your answer"> <button class="btn go check">Check</button><span class="ex-res"></span></div><details><summary>Hint</summary>1/133.5e6.</details><details><summary>Full solution</summary>7.49 ns = 0.0075 µs (range resolution c/2B = 1.12 m).</details></div>
+    <div class="ex" id="L2-1b" data-ans="11.55" data-tol="0.03"><div class="ex-h">EXERCISE <span class="lvl">Basic</span></div><div class="ex-q">Peak of |g(t)| = √(Bτ) for Bτ = 133.5?</div><div class="ex-in"><input placeholder="your answer"> <button class="btn go check">Check</button><span class="ex-res"></span></div><details><summary>Hint</summary>Square root.</details><details><summary>Full solution</summary>√133.5 = 11.55 (power gain 133.5 = 21.3 dB).</details></div>
+  </div>
+</section>
+
+<section class="lesson" data-title="Lab 2 · Dechirping" data-short="Dechirping" data-badge="LAB" data-time="30 min" data-level="Advanced"
+  data-sub="Multiply the echo by a reference chirp centred on the scene: each target becomes a tone whose frequency μΔt gives its range.">
+  <div class="stage" data-widget="dechirp"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>Instead of a long convolution, mix the echo with a copy of the chirp delayed to the scene centre. Two parallel lines in time–frequency give a constant difference: a beat tone. An FFT turns tones into range.</p></div>
+    <div class="s-key">b(t) = c_R·rif → tone at Δf = μΔt → range offset cΔf/(2μ).</div>
+    <ul class="s-learn"><li>Reference over T₁ = 2S/c + τ</li><li>Beat frequency Δf = μΔt</li><li>B(f) = τ sinc[π(f − Δf)τ]</li></ul>
+  </aside>
+  <div class="prose">
+    <div class="formula" data-name="Dechirping"><div class="f-head"><span class="t">RESULT</span>Dechirping<span class="hint">hover the symbols ↓</span></div><div class="tex">c_R(t)=e^{j\pi\mu[t-(t_0+\Delta t)]^2}\text{rect}_\tau[t-(t_0+\Delta t)],\quad \text{rif}(t)=e^{-j\pi\mu(t-t_0)^2}\text{rect}_{T_1}(t-t_0),\quad |B(f)|=\tau\,|\text{sinc}[\pi(f-\Delta f)\tau]|,\ \Delta f=\mu\Delta t</div><div class="f-note">Simulated model: B = 133.5 MHz, τ = 1 µs, D = 10 km (scene centre → t₀ = 2D/c), S = 200 m (scene extent → T₁ = 2S/c + τ), N = 2048 samples in τ, target at Δt = 2S/5/c (40 m from the centre) → Δf = 35.6 MHz.</div><div class="codebox"><div class="cb-tabs"><button data-lang="m" data-file="" class="on">MATLAB</button><span class="fn"></span><button class="copy">copy</button></div><pre data-lang="m"><code>b = c_r .* rif;   Bf = fftshift(fft(b, Nf));   R = f*c/(2*mi);</code></pre></div></div>
+    <p>The correctness of the comparison between simulated and theoretical result guarantees the accuracy of the operations performed to create the simulated dechirping model.</p>
+    <div class="ex" id="L2-2a" data-ans="35.6" data-tol="0.05"><div class="ex-h">EXERCISE <span class="lvl">Intermediate</span></div><div class="ex-q">μ = 133.5 MHz/µs, Δt = 2·40/(3·10⁸) s. Beat frequency Δf in MHz?</div><div class="ex-in"><input placeholder="your answer"> <button class="btn go check">Check</button><span class="ex-res"></span></div><details><summary>Hint</summary>μΔt with Δt = 0.2667 µs.</details><details><summary>Full solution</summary>133.5 × 0.26667 = 35.6 MHz.</details></div>
+  </div>
+</section>
+
+<section class="lesson" data-title="Lab 2 · Code and results" data-short="Results" data-badge="LAB" data-time="10 min" data-level="Beginner"
+  data-sub="The script for both techniques and the numbers it prints.">
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>One script, two ways to compress. The printed numbers must match the theory before using the same ideas in azimuth (Lab 6).</p></div>
+    <div class="s-key">−4 dB width ≈ 1/B; beat range = 40 m.</div>
+    <ul class="s-learn"><li>Run and compare</li><li>Significance of sidelobes</li></ul>
+  </aside>
+  <div class="prose">
+    <div class="codebox"><div class="cb-tabs"><button data-lang="m" data-file="ex2_compression.m" class="on">MATLAB</button><span class="fn">ex2_compression.m</span><button class="copy">copy</button></div><pre data-lang="m"><code>%% Lab 2 - Chirp compression: matched filter and dechirping (EX2 slides)
+clear all; close all; clc
+B = 133.5; tau = 1; mi = B/tau;       % MHz and microseconds -&gt; mi in MHz/us
+N = 8192; T_c = tau/N;
+t  = ((1:N)-1)*T_c - tau/2;
+t1 = ((1:2*N-1)-1)*T_c - tau;         % axis of the full convolution
+
+c = exp(1j*pi*mi*t.^2);               % chirp
+h = sqrt(mi)*exp(-1j*pi*mi*(-t).^2);  % matched filter h(t) = k c*(-t), H(0) = 1
+w = conv(c, h);                       % simulated compression
+u  = mi.*t1.*(tau-abs(t1));                      % argument of the sinc
+w1 = sqrt(B*tau).*(1-abs(t1)/tau).*sin(pi*u)./(pi*u);   % theory
+w1(u==0) = sqrt(B*tau);
+
+figure
+plot(t1, T_c*abs(w), 'g', 'LineWidth', 2.5); hold on; plot(t1, abs(w1), 'k')
+legend('simulated','theory'); xlabel('time (\mus)'); axis([-0.05 0.05 0 12])
+a  = T_c*abs(w)/max(T_c*abs(w));
+k4 = find(a &gt;= 10^(-4/20));
+fprintf('-4 dB width = %.4f us  (1/B = %.4f us)\n', (k4(end)-k4(1))*T_c, 1/B)
+fprintf('compression gain B*tau = %.1f\n', B*tau)
+
+%% dechirping
+D = 10e3; S = 200; c0 = 3e8;                % scene distance and extent [m]
+Bh = 133.5e6; tauh = 1e-6; mih = Bh/tauh;
+t_0 = 2*D/c0;  T1 = 2*S/c0 + tauh;          % reference centre and duration
+Nd = 2048; Tcd = tauh/Nd;
+tn = t_0 - T1/2 + (0:round(T1/Tcd)-1)*Tcd;  % time axis of the reference window
+Deltat = 2*S/5/c0;  rit = t_0 + Deltat;     % target 40 m (= S/5) beyond the scene centre
+c_r = exp(1j*pi*mih*(tn-rit).^2).*(abs(tn-rit) &lt; tauh/2);
+rif = exp(-1j*pi*mih*(tn-t_0).^2);
+b   = c_r .* rif;                           % beat signal: tone at mu*Deltat
+Nf  = 2^16; Bf = fftshift(fft(b, Nf)); f = (-Nf/2:Nf/2-1)/(Nf*Tcd);
+[~, kp] = max(abs(Bf));
+fprintf('beat frequency %.3f MHz (theory mu*Deltat = %.3f MHz) -&gt; range %.1f m\n', ...
+        abs(f(kp))/1e6, mih*Deltat/1e6, abs(f(kp))*c0/(2*mih))
+figure; plot(f/1e6, abs(Bf)/max(abs(Bf))); xlim([-60 60]); xlabel('MHz'); title('dechirped spectrum')</code></pre></div>
+    <table><tr><th>printed (Octave run)</th><th>value</th></tr><tr><td>−4 dB width</td><td>0.0073 µs (1/B = 0.0075 µs)</td></tr>
+      <tr><td>compression gain Bτ</td><td>133.5</td></tr><tr><td>beat frequency</td><td>35.594 MHz (theory 35.600) → 40.0 m</td></tr></table>
+    <p>Sidelobes of the compressed sinc (−13.3 dB) can hide weak targets next to strong ones: that is the motivation of Lab 4 (weighting).</p>
+    <a class="xlink lab" href="../Lab 4 - Sidelobe control/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/></svg><span><small>THE LABORATORY · OPEN THE LAB PAGE</small>Sidelobe control (Lab 4)</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+</section>
+
+      </div>
+      <div class="view v-practice"><h1 style="margin:6px 0 2px">Practice</h1><p class="subtitle">Every exercise and quick check of this unit in one place. Numbers are checked to about 1%; fractions like 1/3 are accepted.</p></div>
+      <div class="view v-code"><h1 style="margin:6px 0 2px">Code Lab</h1><p class="subtitle">Every MATLAB snippet of this unit. Full, tested files are in the <code>code</code> folder next to this page.</p></div>
+      <div class="view v-sheet"><h1 style="margin:6px 0 2px">Cheatsheet</h1><p class="subtitle">All the formulas and definitions of this unit. Hover any symbol for its name, meaning and code.</p></div>
+    </div>
+  </main>
+  <aside class="right learnonly">
+    <div class="rcard">
+      <div class="rtop"><span id="r-step"></span><span class="badge" id="r-badge"></span></div>
+      <h2 id="r-title"></h2>
+      <div id="r-body"></div>
+      <div class="keyidea" id="r-key"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3c.5 4 2 5.5 6 6-4 .5-5.5 2-6 6-.5-4-2-5.5-6-6 4-.5 5.5-2 6-6zM18.5 15.5c.2 1.6.9 2.3 2.5 2.5-1.6.2-2.3.9-2.5 2.5-.2-1.6-.9-2.3-2.5-2.5 1.6-.2 2.3-.9 2.5-2.5z"/></svg><b>KEY IDEA</b><span id="r-key-t"></span></div>
+      <div class="navbtns"><button class="btn back" id="r-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> Back</button><button class="btn next" id="r-next"><span id="r-next-t">Next</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+    </div>
+    <div class="rcard"><div class="rtop">YOU'LL LEARN</div><ul class="learn" id="r-learn"></ul></div>
+  </aside>
+</div>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/katex/auto-render.min.js"></script>
+<script src="../assets/js/course.js"></script>
+<script src="../assets/js/plot.js"></script>
+<script src="../assets/js/symbols-common.js"></script>
+<script src="widgets.js"></script>
+<script src="../assets/js/app.js"></script>
+</body></html>

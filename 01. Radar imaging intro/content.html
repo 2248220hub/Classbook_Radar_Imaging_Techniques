@@ -1,0 +1,129 @@
+<section class="lesson" data-title="Active microwave imaging: what a radar is" data-short="Active sensing" data-badge="CONCEPT" data-time="15 min" data-level="Beginner"
+  data-sub="Why radar imaging is an active microwave technique, which bands are used and how wavelength and frequency relate.">
+  <div class="stage" data-widget="bands"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>A camera waits for the Sun. A radar brings its own light: it transmits microwave pulses and listens to the echoes. That makes it work at night and through clouds, and it lets us measure distance with a clock.</p></div>
+    <div class="s-key">RADAR = RAdio Detection And Ranging: an active sensor that measures echoes of its own microwave pulses.</div>
+    <ul class="s-learn"><li>Passive vs active sensors</li><li>Radar bands P…Ka with λ and f</li><li>λ = c / f with real numbers</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">BASIC</span>Passive and active sensors</h2>
+    <p><b>Passive sensors</b> (optical, thermal) detect radiation reflected or emitted from natural sources. <b>Active sensors</b> illuminate the scene with an artificial source and record what comes back. The course is about <b>radar imaging</b>: active microwave imaging systems, and mainly the <b>Synthetic Aperture Radar (SAR)</b>, which flies a side-looking antenna and turns the recorded echoes into a 2-D image with a <i>SAR imaging algorithm</i>.</p>
+    <x-f name="Wavelength and frequency" tag="DEFINITION">
+      \h{lambda}{\lambda}=\frac{\h{c}{c}}{\h{f0}{f}}
+      <note>c = 3·10⁸ m/s. X band at 9.6 GHz → λ = 3.1 cm; C band 5.4 GHz → 5.6 cm; L band 1.27 GHz → 23.6 cm.</note>
+      <m>lambda = 3e8 / 9.6e9   % 0.03125 m</m>
+    </x-f>
+    <h2><span class="lv core">CORE</span>The radar bands</h2>
+    <table><tr><th>Band</th><th>λ (cm)</th><th>f (GHz)</th><th>typical use</th></tr>
+      <tr><td>Ka</td><td>0.8–1.1</td><td>40–26.5</td><td>very short range, high resolution</td></tr>
+      <tr><td>Ku</td><td>1.7–2.4</td><td>18–12.5</td><td>altimetry, scatterometry</td></tr>
+      <tr><td>X</td><td>2.4–3.8</td><td>12.5–8</td><td>high-resolution SAR (COSMO-SkyMed, TerraSAR-X, ICEYE, Umbra)</td></tr>
+      <tr><td>C</td><td>3.8–7.5</td><td>8–4</td><td>ocean, ice, land monitoring (ERS, Sentinel-1, RADARSAT)</td></tr>
+      <tr><td>S</td><td>7.5–15</td><td>4–2</td><td>NovaSAR, NISAR (S channel)</td></tr>
+      <tr><td>L</td><td>15–30</td><td>2–1</td><td>vegetation, soil moisture (ALOS, SAOCOM, NISAR)</td></tr>
+      <tr><td>P</td><td>30–100</td><td>1–0.3</td><td>biomass, deep foliage penetration (BIOMASS)</td></tr></table>
+    <x-ex id="u01-1a" ans="5.56" tol="0.03" lvl="Basic">A C-band SAR works at f = 5.4 GHz. What is λ in centimetres?
+      <hint>λ = c/f, then ×100.</hint><sol>λ = 3·10⁸ / 5.4·10⁹ = 0.0556 m = 5.56 cm.</sol></x-ex>
+    <x-mcq id="u01-1b" answer="b">Which statement describes an active sensor?
+      <opt>It measures the Sun light reflected by the ground</opt><opt>It transmits its own energy and measures the echoes</opt><opt>It measures the thermal emission of the ground</opt>
+      <why>Radar transmits pulses and times the echoes: that is why it works day and night.</why></x-mcq>
+  </div>
+</section>
+
+<section class="lesson" data-title="Radar remote sensing: advantages and inconveniences" data-short="Radar vs optical" data-badge="CONCEPT" data-time="15 min" data-level="Beginner"
+  data-sub="What radar can do that optical sensors cannot, and the price paid: complex interactions and speckle.">
+  <div class="stage" data-widget="penetration"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>On 9 August 1991 over Ireland, Landsat saw clouds while ERS-1 SAR saw the coastline. The wavelength decides what the wave “sees”: centimetres pass through clouds and, at longer λ, through leaves.</p></div>
+    <div class="s-key">Long wavelength = deeper penetration; short wavelength = scattering from the top.</div>
+    <ul class="s-learn"><li>The list of radar advantages</li><li>Why atmosphere is almost transparent below ~10 GHz</li><li>The two inconveniences: complexity and speckle</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">BASIC</span>Advantages compared to optical remote sensing</h2>
+    <ul>
+      <li><b>All-weather</b>: small sensitivity to clouds and light rain.</li>
+      <li><b>Day and night</b>: independent of Sun illumination.</li>
+      <li><b>Marginal atmospheric effects</b> → reliable multi-temporal analysis (absorption peaks of H₂O and O₂ are above ~20 GHz).</li>
+      <li>Sensitivity to <b>dielectric properties</b>: water content, soil moisture, biomass, ice (flood maps: Odra River 1997).</li>
+      <li>Sensitivity to <b>surface roughness</b>: ocean wind, internal waves, oil slicks (dark: they damp capillary waves).</li>
+      <li><b>Accurate distance</b> measurement: cross-track interferometry (DEM), differential interferometry (subsidence of Mexico City), along-track interferometry (moving vehicles).</li>
+      <li>Sensitivity to <b>target structure</b> (polarimetry HH, HV, VV) and to <b>man-made objects</b> (surveillance).</li>
+      <li><b>Foliage and sub-surface penetration</b>.</li>
+    </ul>
+    <h2><span class="lv core">CORE</span>Inconveniences</h2>
+    <p><b>Complex interactions</b> (geometry, dielectric, structure all mix: interpretation is hard; processing is heavy) and <b>speckle</b> (the granular look of every coherent image, studied in unit 07).</p>
+    <p>In the widget: X band (~3 cm) scatters at the tips of the tree tops, C band (~6 cm) goes deeper into the volume, L band (~23 cm) crosses the canopy because λ is longer than the leaves and reaches the ground and flooded surfaces below.</p>
+    <x-mcq id="u01-2a" answer="c">Which band is best to detect a flooded area under a forest canopy?
+      <opt>Ka</opt><opt>X</opt><opt>L</opt>
+      <why>L band (λ ≈ 23 cm) is longer than leaves: it penetrates the canopy and sees the water below (double bounce trunk–water).</why></x-mcq>
+  </div>
+</section>
+
+<section class="lesson" data-title="What SAR images reveal: scattering mechanisms" data-short="What SAR sees" data-badge="CONCEPT" data-time="15 min" data-level="Beginner"
+  data-sub="Read a SAR image: why water is dark, cities are bright and oil slicks appear as black patches.">
+  <div class="stage" data-widget="scatter"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>Rome in a COSMO-SkyMed image: bright buildings, dark Tiber, grey parks. Each brightness is a scattering mechanism: how much of the pulse is sent back towards the radar.</p></div>
+    <div class="s-key">Brightness = backscatter towards the radar: smooth → dark, rough → grey, corners → bright.</div>
+    <ul class="s-learn"><li>Specular, diffuse, double-bounce, volume scattering</li><li>Oil slick detection</li><li>“One man’s clutter is another man’s signal”</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">BASIC</span>Four mechanisms</h2>
+    <table><tr><th>surface</th><th>mechanism</th><th>image</th></tr>
+      <tr><td>calm water, roads, oil slick</td><td>specular: energy reflected away</td><td>dark</td></tr>
+      <tr><td>rough sea, bare soil</td><td>diffuse surface scattering</td><td>grey, depends on roughness and moisture</td></tr>
+      <tr><td>buildings, ships, trunks over water</td><td>double bounce (dihedral corner)</td><td>very bright</td></tr>
+      <tr><td>forest canopy</td><td>volume scattering</td><td>medium, strong cross-polar HV</td></tr></table>
+    <p>Oil spill of Deepwater Horizon (TerraSAR-X ScanSAR, 30 April 2010, 100 km × 100 km): oil damps capillary waves → smoother sea → less backscatter → dark patch.</p>
+    <h2><span class="lv core">CORE</span>Clutter or signal?</h2>
+    <p>Depending on the application, the same echo is the information or the disturbance: sea clutter hides a ship for ship detection, but it <i>is</i> the measurement for wind retrieval. The slide says it best: <b>“One man’s clutter is another man’s signal!”</b></p>
+    <x-mcq id="u01-3a" answer="a">Why does an oil slick look dark in a SAR image of the sea?
+      <opt>It smooths the sea surface: more specular reflection away from the radar</opt><opt>Oil absorbs all microwaves</opt><opt>Oil is colder than water</opt>
+      <why>The capillary waves that give Bragg backscatter are damped: the surface becomes a mirror.</why></x-mcq>
+  </div>
+</section>
+
+<section class="lesson" data-title="Historical origins and evolution of spaceborne SAR" data-short="History" data-badge="HISTORY" data-time="10 min" data-level="Beginner"
+  data-sub="From Carl Wiley's Doppler beam sharpening to the New Space constellations.">
+  <div class="stage" data-widget="history"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>SAR was born in the 1950s, first flew in space in 1978 on SEASAT, and in the last few years has exploded: more than a hundred satellites since 2022, many of them below 100 kg.</p></div>
+    <div class="s-key">From 1 satellite every 2 years (1978–2006) to 27 per year (from 2022).</div>
+    <ul class="s-learn"><li>Wiley's idea: Doppler beam sharpening</li><li>SEASAT 1978</li><li>New Space: ICEYE, Capella, Umbra</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">BASIC</span>Milestones</h2>
+    <ul>
+      <li>The idea of synthesising a large antenna from many spatial samples comes from <b>radio-astronomy</b>.</li>
+      <li><b>Carl Wiley</b> (USA, 1950s): the Doppler shift of echoes from a target means the beamwidth of a side-looking radar can be reduced artificially by filtering (<i>Doppler beam sharpening</i>, an unfocused aperture synthesis).</li>
+      <li><b>SEASAT</b> (NASA, 1978): first spaceborne SAR. It lasted three months (power supply fault) but produced a wealth of data on land, ocean and ice.</li>
+      <li>1990s: ~20 m resolution, C band (ERS). Since 2007: ~1 m, X band (COSMO-SkyMed, TerraSAR-X). Pyramids of Giza compared at both resolutions.</li>
+      <li>New Space: small SAR satellites (&lt;200 kg, often &lt;100 kg): ICEYE (Finland), Capella and Umbra (USA), Synspective and iQPS (Japan).</li>
+    </ul>
+    <h2><span class="lv core">CORE</span>Numbers of launched SAR satellites</h2>
+    <table><tr><th>period</th><th>satellites</th><th>rate</th></tr>
+      <tr><td>1978–2006</td><td>16</td><td>≈ 1 every 2 years</td></tr><tr><td>2007–2018</td><td>41</td><td>&gt; 3 per year</td></tr>
+      <tr><td>2019–2021</td><td>34</td><td>11 per year</td></tr><tr><td>from 2022</td><td>109</td><td>27 per year</td></tr></table>
+    <x-think>Why does a constellation of many small SAR satellites change what SAR can be used for (think of revisit time)?</x-think>
+  </div>
+</section>
+
+<section class="lesson" data-title="Course map: direct problem, inverse problem, multi-dimensional SAR" data-short="Course map" data-badge="CONCEPT" data-time="10 min" data-level="Beginner"
+  data-sub="The three parts of the course and how each unit of this classbook fits in.">
+  <div class="stage" data-widget="map"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>Raw SAR data look like noise. Processing turns them into an image (direct problem); statistics turn the image into information (inverse problem); several channels or passes add dimensions.</p></div>
+    <div class="s-key">Part I forms the image, Part II extracts information, Part III adds channels and platforms.</div>
+    <ul class="s-learn"><li>The processing chain sensor → interpretation</li><li>The three parts of the course</li><li>Where each unit fits</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">BASIC</span>The three parts</h2>
+    <p><b>Part I — Principles of formation of SAR images (direct problem)</b>: principles of image formation (unit 02), acquisition modes and system design (03), focusing (04) and autofocus (05), inverse SAR (06).</p>
+    <p><b>Part II — Processing for information extraction (inverse problem)</b>: statistical models and speckle (07), despeckling, classification and segmentation.</p>
+    <p><b>Part III — From single-channel to distributed SAR</b>: multi-polarimetric SAR (Sinclair matrix [S]), multi-temporal SAR and change detection, cross-track interferometry and D-InSAR (DEM, deformation), multichannel along-track interferometry (moving target detection), distributed SAR (bistatic, multistatic, MIMO).</p>
+    <h2><span class="lv core">CORE</span>Labs</h2>
+    <p>Labs 1–6 rebuild in MATLAB the exercises of the course: chirp, compression, interpolation and oversampling, sidelobe control, statistical analysis and Doppler chirp compression.</p>
+    <x-link href="../02. SAR fundamentals/index.html" kind="note">Start Part I: SAR fundamentals</x-link>
+  </div>
+</section>

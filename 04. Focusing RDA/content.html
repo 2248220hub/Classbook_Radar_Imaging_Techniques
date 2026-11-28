@@ -1,0 +1,184 @@
+<section class="lesson" data-title="Received signal from a point scatterer: raw data" data-short="Raw signal" data-badge="MATH" data-time="25 min" data-level="Intermediate"
+  data-sub="Fast time τ and slow time tₐ: the echo of one point is a range chirp delayed by 2R(tₐ)/c and an azimuth chirp e^{−j4πR(tₐ)/λ}.">
+  <div class="stage" data-widget="raw"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>SAR processing (focusing) turns raw data that look like noise into an image. To design the processor we first write exactly what one point target leaves in the raw data: a smile-shaped trace in the (τ, tₐ) plane carrying two chirps.</p></div>
+    <div class="s-key">pp(τ,tₐ) = rect(tₐ/Tₐ) rect((τ−2R/c)/Tₚ) e^{jπγ(τ−2R/c)²} e^{−j4πR(tₐ)/λ}</div>
+    <ul class="s-learn"><li>Fast time vs slow time</li><li>R(tₐ) = √(R₀² + (Vₐtₐ)²)</li><li>The two parts: range cell migration and azimuth chirp</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">BASIC</span>Signal acquisition</h2>
+    <p>A pulse is transmitted at each slow time instant tₐ; the echo is recorded in fast time τ (along range). Assumptions: each pulse centred at τ = 0; tₐ = 0 when the antenna is at the centre of the synthetic aperture. Point scatterer at ground range y₀, height of the antenna H, so R₀ = √(H² + y₀²).</p>
+    <x-f name="Antenna–scatterer distance" tag="DEFINITION">
+      \h{R}{R}(\h{ta}{t_a})=\sqrt{\h{R0}{R_0}^2+(\h{V}{V_a}t_a)^2},\qquad R_0=\sqrt{H^2+y_0^2}
+      <m>R = sqrt(R0^2 + (Va*ta).^2);</m>
+    </x-f>
+    <h2><span class="lv core">CORE</span>From the transmitted chirp to the raw signal</h2>
+    <x-steps title="Building pp(τ, tₐ)" delay="2.2">
+      <step>Transmitted chirp (with carrier): rect_{Tₚ}(τ) exp(jπγτ²) exp(j2πf₀τ); γ = chirp rate, B = γTₚ.</step>
+      <step>Received at time tₐ: rect_{Tₚ}(τ − 2R(tₐ)/c) exp(jπγ(τ − 2R/c)²) exp(j2πf₀(τ − 2R/c)). The phase centre of the range chirp is at 2R/c.</step>
+      <step>Demodulation (mixing with the carrier e^{−j2πf₀τ}) and f₀/c = 1/λ leave the term exp(−j4πR/λ).</step>
+      <step>The slow time duration Tₐ and the time-varying R(tₐ) give <b>pp(τ,tₐ) = rect_{Tₐ}(tₐ) rect_{Tₚ}(τ − 2R(tₐ)/c) e^{jπγ(τ − 2R(tₐ)/c)²} e^{−j4πR(tₐ)/λ}</b>.</step>
+      <step>Inside: the delay 2R(tₐ)/c = <b>range cell migration</b>; the phase −4πR(tₐ)/λ = <b>azimuth chirp</b>.</step>
+    </x-steps>
+    <x-mcq id="u04-1a" answer="b">In pp(τ,tₐ), which term varies with slow time and creates the azimuth chirp?
+      <opt>rect_{Tₚ}(τ − 2R/c)</opt><opt>exp(−j4πR(tₐ)/λ)</opt><opt>exp(jπγ(τ − 2R/c)²)</opt>
+      <why>R(tₐ) changes by many wavelengths during the aperture: the phase −4πR/λ is quadratic in tₐ.</why></x-mcq>
+  </div>
+</section>
+
+<section class="lesson" data-title="Ideal focusing and the four domains" data-short="4 domains" data-badge="CONCEPT" data-time="20 min" data-level="Intermediate"
+  data-sub="Three targets at different ranges follow different trajectories; ideal focusing would need a different 2-D filter for each one.">
+  <div class="stage" data-widget="domains"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>A matched filter for one point is easy. The trouble is that the curvature of the trace depends on R₀: targets at R_min, R₀ and R_max need different filters. The Fourier transform along either axis gives four domains in which to work.</p></div>
+    <div class="s-key">(τ,tₐ) ⇄ (τ,fₐ) ⇄ (f_τ,fₐ) ⇄ (f_τ,tₐ): filter where it is cheapest.</div>
+    <ul class="s-learn"><li>Why ideal focusing is expensive</li><li>The four domains</li><li>Convolution in time = product in frequency</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">BASIC</span>Three point scatterers</h2>
+    <p>P₁ = (0,y_min,0), P₂ = (0,y₀,0), P₃ = (0,y_max,0) have R(tₐ;R_min), R(tₐ;R₀), R(tₐ;R_max): the phase centres of the range chirps follow different trajectories (green, red, blue in the widget). Signals from different points must be processed with different filters, each adapted to the corresponding point scatterer (<b>ideal focusing</b>).</p>
+    <h2><span class="lv core">CORE</span>Fourier transforms and 2-D filters</h2>
+    <p>The Fourier transform of a 2-D signal can be applied to each variable separately: pp(τ,tₐ) → pP(τ,fₐ), Pp(f_τ,tₐ), PP(f_τ,fₐ). Filtering y = x * h in time becomes Y = X·H in frequency (cheaper with the FFT). Filtering in slow time (azimuth): pP(τ,fₐ)·H(fₐ); in fast time (range): Pp(f_τ,tₐ)·H(f_τ).</p>
+    <x-mcq id="u04-2a" answer="a">Why do we prefer filtering in the frequency domain?
+      <opt>A long convolution becomes a product of spectra, computed with FFTs</opt><opt>Because the signal is real</opt><opt>To remove the carrier</opt>
+      <why>Convolution costs ~N² operations; FFT + product + IFFT costs ~N log N.</why></x-mcq>
+  </div>
+</section>
+
+<section class="lesson" data-title="Range migration criterion" data-short="Migration criterion" data-badge="MATH" data-time="20 min" data-level="Intermediate"
+  data-sub="Range migration must be corrected when the range variation over the aperture exceeds a fraction (1/4) of the range cell.">
+  <div class="stage" data-widget="migcrit"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>If the trace of a target stays inside one range cell for the whole aperture, the 2-D problem splits into two 1-D problems. If not, it migrates and must be straightened.</p></div>
+    <div class="s-key">|ΔR| ≤ (VₐT/2)|sinθ₀| + (Vₐcosθ₀)²T²/(8R_c) &lt; δ_R/4 → no RCMC needed.</div>
+    <ul class="s-learn"><li>Second-order range history</li><li>Walk and curvature over T</li><li>Rough rule: ¼ of the slant range cell</li></ul>
+  </aside>
+  <div class="prose">
+    <x-f name="Range history around the beam centre" tag="RESULT">
+      R(t)=R_c-V_a\sin\theta_0\,t+\frac{(V_a\cos\theta_0)^2}{2R_c}t^2=R_c-\frac{\lambda}{2}f_{d_c}t-\frac{\lambda}{4}f_Rt^2
+      <note>f_dc = 2Vₐ sinθ₀/λ, f_R = −2(Vₐcosθ₀)²/(λR_c).</note>
+    </x-f>
+    <x-f name="Migration criterion" tag="RESULT">
+      |\Delta R|\le\frac{V_aT}{2}|\sin\theta_0|+\frac{V_a^2\cos^2\theta_0\,T^2}{8R_c}<\frac{\delta_R}{4}
+      <note>Rough criterion to indicate whether range migration compensation is needed: the quantity must be less than a fraction of the slant range resolution cell (for example ¼).</note>
+      <m>dR = Va*T/2*abs(sin(th0)) + (Va*cos(th0))^2*T^2/(8*Rc);  needRCMC = dR > dRes/4;</m>
+    </x-f>
+    <x-ex id="u04-3a" ans="1.61" tol="0.02" lvl="Intermediate">Lab 6 airborne SAR (Vₐ = 120 m/s, T = Tₐ = 7.171 s, R_c = 57368.6 m, θ₀ = 0). Curvature |ΔR| in metres?
+      <hint>Vₐ²T²/(8R_c).</hint><sol>14400 · 51.42 / 458949 = 1.61 m: compare with a quarter of the range cell.</sol></x-ex>
+  </div>
+</section>
+
+<section class="lesson" data-title="Depth of focus criterion" data-short="Depth of focus" data-badge="MATH" data-time="20 min" data-level="Advanced"
+  data-sub="The azimuth filter depends on range: a mismatch δf_R leaves a quadratic phase error πT²δf_R/4 at the aperture edges.">
+  <div class="stage" data-widget="dof"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>The azimuth reference uses f_dc and f_R, and both depend on the range R_c. Using the same reference over a whole range block is fine only while the error at the edges of the aperture stays below π/4.</p></div>
+    <div class="s-key">|δφ| = πT²|δf_R|/4 &lt; π/4 → update the filter often enough.</div>
+    <ul class="s-learn"><li>Wrong f_dc: SNR loss and ambiguities</li><li>Wrong f_R: defocusing</li><li>How often to update the reference</li></ul>
+  </aside>
+  <div class="prose">
+    <p>R(t) = R_c − (λ/2)f_dc t − (λ/4)f_R t²: the azimuth correlator parameters f_dc and f_R depend on range R_c, so different reference functions must be used for different image subpatches. Use of an incorrect value of f_dc leads to some loss of SNR and increase of ambiguity level; use of an incorrect f_R can cause unacceptable loss of azimuth resolution (defocusing).</p>
+    <x-f name="Depth of focus" tag="RESULT">
+      |\delta\phi_Q|=\frac{\pi T^2}{4}\,|\delta f_R|<\frac{\pi}{4}
+      <note>At the aperture edges (t = ±T/2) the quadratic phase error due to a mismatch of the chirp rate must be negligible. This imposes constraints on updating the slope of the azimuth compression filter (depth of focus).</note>
+      <m>dphi = pi*T^2*abs(dfR)/4;   ok = dphi < pi/4;</m>
+    </x-f>
+    <x-ex id="u04-4a" ans="0.0194" tol="0.0005" lvl="Advanced">Lab 6 SAR, T = 7.171 s. Largest |δf_R| (Hz/s) allowed by the depth-of-focus criterion?
+      <hint>πT²|δf_R|/4 &lt; π/4 → |δf_R| &lt; 1/T².</hint><sol>1/7.171² = 0.0194 Hz/s, i.e. 0.12 % of f_R = 16.73 Hz/s → R_c may change by about 0.12 % (≈ 67 m) before updating.</sol></x-ex>
+  </div>
+</section>
+
+<section class="lesson" data-title="Range Doppler Algorithm: the whole pipeline on a simulated point" data-short="RDA pipeline" data-badge="ALGORITHM" data-time="30 min" data-level="Intermediate"
+  data-sub="Range compression, corner turn, azimuth FFT, range migration correction, azimuth compression: watch two points get focused.">
+  <div class="stage" data-widget="rda"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>The rectangular algorithm (Curlander &amp; McDonough): a range correlator, a corner-turn memory, and an azimuth correlator with range migration interpolation. Step through it and watch the smiles become dots.</p></div>
+    <div class="s-key">FFT_r → ×G_r → IFFT_r → FFT_a → RCMC → ×G_a → IFFT_a</div>
+    <ul class="s-learn"><li>What each block does to the data</li><li>Why RCMC is done in the range-Doppler domain</li><li>The final 2-D sinc</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">BASIC</span>Block diagram</h2>
+    <ol class="steps">
+      <li><b>Range compression</b>: FFT along τ, multiply by the reference function G_r(f_τ) = rect_B(f_τ) e^{jπf_τ²/γ} (matched to the transmitted chirp), IFFT.</li>
+      <li><b>Corner turn</b>: transpose the memory (now read along azimuth).</li>
+      <li><b>Azimuth FFT</b> → range-Doppler domain (τ, fₐ): all scatterers at the same R₀ but different x₀ overlap on the same migration curve.</li>
+      <li><b>Range migration interpolation</b> (RCMC): shift each Doppler bin by ΔR(fₐ;R₀).</li>
+      <li><b>Azimuth compression</b>: multiply by G_a(fₐ) = e^{−jπfₐ²/γₐ}, IFFT → full-resolution complex image.</li>
+    </ol>
+    <x-f name="Range compressed signal" tag="RESULT">
+      pp_1(\tau,t_a)=\text{rect}_{T_a}(t_a)\,\text{sinc}\!\left[\pi B\left(\tau-\frac{2R(t_a;R_0)}{c}\right)\right]e^{-j4\pi R(t_a;R_0)/\lambda}
+      <note>The range (fast-time) impulse response is h_r(τ) = sinc(πBτ); the phase term is untouched.</note>
+      <m>Pp = fft(pp,[],2);  pp1 = ifft(Pp .* conj(fft(ref_r,[],2)),[],2);</m>
+    </x-f>
+    <x-code m="rda_point.m"/>
+    <x-link href="../Lab 6 - Doppler chirp/index.html" kind="lab">Azimuth compression on the professor's data (Lab 6)</x-link>
+  </div>
+</section>
+
+<section class="lesson" data-title="RDA: range migration in the range-Doppler domain" data-short="RCMC" data-badge="MATH" data-time="25 min" data-level="Advanced"
+  data-sub="In (τ,fₐ) the migration curve R_f(fₐ;R₀) = R₀ + R₀λ²fₐ²/(8V²) is the same for all targets at the same range: correct it once.">
+  <div class="stage" data-widget="rcmc"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>In the time domain every target draws its own smile at its own azimuth. After the azimuth FFT, all targets at the same range collapse onto one curve: a single correction per range bin fixes them all.</p></div>
+    <div class="s-key">ΔR_f(fₐ;R₀) = R₀λ²fₐ²/(8V²): range-variant, azimuth-invariant.</div>
+    <ul class="s-learn"><li>Stationary phase: tₐ* = −fₐ/γₐ</li><li>Migration curve in Doppler</li><li>Interpolation vs phase ramp</li></ul>
+  </aside>
+  <div class="prose">
+    <x-f name="Range compressed signal in the (τ, fₐ) domain" tag="RESULT">
+      pP_1(\tau,f_a)=\text{rect}_{B_D}(f_a)\,\text{sinc}\!\left[\pi B\left(\tau-\frac{2R_f(f_a;R_0)}{c}\right)\right]e^{-j4\pi R_0/\lambda}\,e^{j\pi f_a^2/\gamma_a}
+      <note>B_D = γₐTₐ Doppler bandwidth, γₐ = 2V²/(λR₀). Evaluated with the principle of stationary phase: φ(tₐ) = −2πV²tₐ²/(λR₀) − 2πfₐtₐ, stationary point tₐ* = −fₐ/γₐ.</note>
+    </x-f>
+    <x-f name="Migration curve in the azimuth frequency domain" tag="RESULT">
+      R_f(f_a;R_0)=R_0+\frac{R_0\lambda^2}{8V^2}f_a^2,\qquad \Delta R_f=\frac{R_0\lambda^2}{8V^2}f_a^2
+      <note>Migration and Doppler chirp rate depend on the specific range cell (on R₀).</note>
+      <m>dR = R0*lambda^2/(8*V^2)*fa.^2;</m>
+    </x-f>
+    <h2><span class="lv core">CORE</span>Two strategies</h2>
+    <p>(1) <b>Interpolation</b> in fast time (range) in the (τ,fₐ) domain: allows to correctly take into account the range-variant characteristics of range migration. (2) <b>Phase ramp</b> in the (f_τ,fₐ) domain, multiplying by e^{j2π·2ΔR_f(fₐ;R₀)f_τ/c}, then inverse transforming: this assumes a range-invariant migration at least over a specific range patch.</p>
+    <x-ex id="u04-6a" ans="1.61" tol="0.02" lvl="Advanced">Lab 6 SAR (R₀ = 57368.6 m, λ = 3 cm, V = 120 m/s). Migration ΔR_f at the band edge fₐ = B_d/2 = 60 Hz?
+      <hint>R₀λ²fₐ²/(8V²).</hint><sol>57368.6 · 9·10⁻⁴ · 3600 / (8·14400) = 1.61 m — the same as the time-domain curvature at tₐ = ±Tₐ/2.</sol></x-ex>
+  </div>
+</section>
+
+<section class="lesson" data-title="RDA: azimuth compression and target positioning" data-short="Azimuth compr." data-badge="MATH" data-time="20 min" data-level="Intermediate"
+  data-sub="Multiplying by G_a(fₐ) = e^{−jπfₐ²/γₐ} removes the Doppler chirp; the linear phase e^{−j2πfₐx₀/V} places each scatterer at its along-track position.">
+  <div class="stage" data-widget="azcomp"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>After RCMC each range bin holds a clean azimuth chirp. Its matched filter in the Doppler domain is a quadratic phase; what remains is a linear phase that tells where along the track the scatterer sits.</p></div>
+    <div class="s-key">pp₃(τ,tₐ) = sinc[πB(τ − 2R₀/c)] sinc[πB_D(tₐ − x₀/V)] e^{−j4πR₀/λ}</div>
+    <ul class="s-learn"><li>Azimuth reference G_a(fₐ)</li><li>Scatterer located at x₀</li><li>Resolution 1/B_D in time, V/B_D in space</li></ul>
+  </aside>
+  <div class="prose">
+    <x-f name="Azimuth compressed signal" tag="RESULT">
+      pp_3(\tau,t_a)=\text{sinc}\!\left[\pi B\left(\tau-\frac{2R_0}{c}\right)\right]\text{sinc}\!\left[\pi B_D\left(t_a-\frac{x_0}{V}\right)\right]e^{-j4\pi R_0/\lambda}
+      <note>A generic scatterer at P = (x₀,y₀) is delayed in slow time by x₀/Vₐ; the term e^{−j2πfₐx₀/Vₐ} after compression places it correctly at its along-track position. h_a(tₐ) = sinc(πB_D tₐ) is the azimuth (slow time) impulse response.</note>
+      <m>Ga = exp(-1j*pi*fa.^2/gamma_a);  pp3 = ifft(pP2 .* Ga, [], 1);</m>
+    </x-f>
+    <x-ex id="u04-7a" ans="1" tol="0.01" lvl="Basic">Lab 6: V = 120 m/s and B_D = 120 Hz. Azimuth spatial resolution V/B_D in metres?
+      <hint>Divide.</hint><sol>120/120 = 1 m = dₐ/2.</sol></x-ex>
+    <x-think>A practical processor does not know f_dc and the focus parameter exactly (unknown platform motion y(t) = V_R t + a_R t²/2). Which quantities must be estimated from the data before azimuth compression?</x-think>
+  </div>
+</section>
+
+<section class="lesson" data-title="Principle of stationary phase" data-short="Stationary phase" data-badge="MATH" data-time="20 min" data-level="Advanced"
+  data-sub="Integrals of f(x)e^{jKg(x)} are dominated by the neighbourhood of the point where g′(x₀) = 0.">
+  <div class="stage" data-widget="spp"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>Where the phase spins fast, positive and negative lobes cancel. Only around the point where the phase stops changing does the integrand add up coherently. That is how the Fourier transform of a chirp is computed in one line.</p></div>
+    <div class="s-key">I ≈ f(x₀) √(2π/(K|g″(x₀)|)) e^{j(Kg(x₀) + (π/4)sgn g″(x₀))}</div>
+    <ul class="s-learn"><li>Assumptions: f slowly varying, K large</li><li>Taylor expansion to 2nd order</li><li>Use: FT of the azimuth chirp, tₐ* = −fₐ/γₐ</li></ul>
+  </aside>
+  <div class="prose">
+    <x-steps title="Derivation" delay="2.2">
+      <step>Integral I = ∫ₐᵇ f(x) e^{jKg(x)} dx with f, g real, continuous, of bounded variation; K large, positive, real.</step>
+      <step>Suppose g is stationary at only one point: g′(x₀) = 0, a &lt; x₀ &lt; b. Only the neighbourhood of x₀ contributes.</step>
+      <step>Taylor: g(x) ≈ g(x₀) + ½g″(x₀)(x − x₀)²; f slowly varying → I ≈ f(x₀)e^{jKg(x₀)} ∫ e^{j½Kg″(x₀)(x−x₀)²}dx, limits extended to ±∞.</step>
+      <step>Substitute ξ² = ½Kg″(x₀)(x−x₀)² and use ∫e^{jξ²}dξ = √(jπ) (Papoulis).</step>
+      <step><b>I ≈ f(x₀)√(2π/(K|g″(x₀)|)) exp{j[Kg(x₀) + (π/4)sgn g″(x₀)]}</b>.</step>
+    </x-steps>
+    <x-mcq id="u04-8a" answer="c">For φ(tₐ) = −2πV²tₐ²/(λR₀) − 2πfₐtₐ, where is the stationary point?
+      <opt>tₐ = 0</opt><opt>tₐ = fₐ/γₐ</opt><opt>tₐ = −fₐ/γₐ</opt>
+      <why>dφ/dtₐ = −4πV²tₐ/(λR₀) − 2πfₐ = 0 → tₐ = −fₐλR₀/(2V²) = −fₐ/γₐ: each Doppler frequency comes from one instant of the aperture.</why></x-mcq>
+  </div>
+</section>

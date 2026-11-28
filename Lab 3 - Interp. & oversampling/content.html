@@ -1,0 +1,57 @@
+<section class="lesson" data-title="Lab 3 · Spectrum interpolation by zero padding" data-short="Spectrum interp." data-badge="LAB" data-time="25 min" data-level="Beginner"
+  data-sub="A rectangular pulse of N = 100 samples: its DFT samples fall exactly on the zeros of the sinc. Adding zeros in time samples the spectrum more finely.">
+  <div class="stage" data-widget="zpad"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>Where is the sinc that represents the spectrum of the rectangular signal? With N samples the DFT looks at only N frequencies, spaced 1/(NT_c), and for a rect those are exactly the nulls. Pad with zeros and the sinc appears.</p></div>
+    <div class="s-key">Zero padding in time = interpolation in frequency (no new information).</div>
+    <ul class="s-learn"><li>DFT frequencies f_k = (k−1)/(NT_c)</li><li>c₁[n] = c[n] for n ≤ N, 0 up to N₁</li><li>Spectrum sampled every F_c/N₁</li></ul>
+  </aside>
+  <div class="prose">
+    <x-f name="DFT of N samples" tag="DEFINITION">
+      C[k]=C(f_k)=T_c\sum_{n=1}^{N}c[n]\,e^{-j2\pi\frac{(k-1)(n-1)}{N}},\qquad f_k=\frac{k-1}{NT_c},\ k=1,\dots,N
+      <note>τ = 1 µs, N = 100, T_c = 10 ns, F_c = 100 MHz: spectrum samples every 1 MHz = 1/τ — exactly the nulls of sinc(πfτ).</note>
+      <m>C = fftshift(fft(c));  f = [-Fc/2 : Fc/N : Fc/2-Fc/N];</m>
+    </x-f>
+    <p>Replace c[n] with c₁[n] of N₁ samples (N₁ − N zeros): C(f) = Σ c(t_n)e^{−j2πft_n}T_c is unchanged if the sum is extended to null samples, but now it is evaluated at N₁ frequencies spaced F_c/N₁. The spectrum of the sampled signal is periodic with period F_c.</p>
+    <x-ex id="L3-1a" ans="0.1" tol="0.001" lvl="Basic">N₁ = 1000, F_c = 100 MHz. Frequency spacing of the padded spectrum in MHz?
+      <hint>F_c/N₁.</hint><sol>100/1000 = 0.1 MHz: ten samples per sinc lobe.</sol></x-ex>
+  </div>
+</section>
+
+<section class="lesson" data-title="Lab 3 · Signal oversampling: zeros in the spectrum" data-short="Oversampling" data-badge="LAB" data-time="25 min" data-level="Intermediate"
+  data-sub="Dual operation: inserting zeros in the middle of the spectrum (where it is empty) interpolates the signal in time by the factor overs.">
+  <div class="stage" data-widget="overs"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>A band-limited signal is fully described by its samples. Add empty frequencies outside the band and transform back: you get the same signal on a finer grid, with every original sample still in place.</p></div>
+    <div class="s-key">Zeros in the empty part of the spectrum → exact interpolation, same resolution.</div>
+    <ul class="s-learn"><li>Where to put the zeros (middle, after fftshift logic)</li><li>Scaling by overs</li><li>Blue on red: original samples preserved</li></ul>
+  </aside>
+  <div class="prose">
+    <p>Take the FFT of N samples; the spectrum (not shifted) has its high frequencies in the middle. Insert (overs − 1)·N zeros there, inverse FFT and multiply by overs. The new sampling step is T_c/overs.</p>
+    <x-code><m>S  = fft(s);
+S2 = [S(1:N/2), zeros(1,(overs-1)*N), S(N/2+1:end)];   % zeros in the middle
+s2 = overs*ifft(S2);                                    % same signal, N*overs samples</m></x-code>
+    <x-mcq id="L3-2a" answer="b">After oversampling ×4, the resolution of the signal is…
+      <opt>4 times finer</opt><opt>unchanged: only the sample spacing is 4 times finer</opt><opt>4 times worse</opt>
+      <why>Resolution is set by the bandwidth, which did not change; the new samples are interpolated values.</why></x-mcq>
+  </div>
+</section>
+
+<section class="lesson" data-title="Lab 3 · Oversampling a SAR image (COSMO-SkyMed ship)" data-short="Image oversampling" data-badge="LAB" data-time="30 min" data-level="Advanced"
+  data-sub="2-D FFT, check where the spectrum is empty, shift it to the middle (centro), insert zeros in rows and columns, 2-D IFFT × overs².">
+  <div class="stage" data-widget="spec2d"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>Measuring a ship's impulse response needs finer pixels than the product gives. In 2-D, the empty part of the spectrum may not be in the middle (Doppler centroid ≠ 0): find it, roll the spectrum, then pad.</p></div>
+    <div class="s-key">Shift the empty band to the centre (circshift by centro), then insert zeros.</div>
+    <ul class="s-learn"><li>Mean power spectrum along range and azimuth</li><li>The shift “centro”</li><li>naveCosmo: 0.3243 m / 0.7018 m → overs = 4</li></ul>
+  </aside>
+  <div class="prose">
+    <ol class="steps"><li>Load the complex image I (naveCosmo, pixel spacing 0.3243 m × 0.7018 m) and display |I| in dB.</li>
+      <li>FFT along range and along azimuth; average the power along the other axis to see the occupied band and the empty band.</li>
+      <li>If the empty band is not in the middle, circshift the spectrum by <i>centro</i> samples.</li>
+      <li>Insert zeros in the middle: rows ×overs, columns ×overs (overs = 4).</li>
+      <li>2-D IFFT, multiply by overs², check cuts through the peak: original samples (blue) lie on the oversampled curve (red).</li></ol>
+    <x-code m="ex3_interpolation_oversampling.m"/>
+    <div class="plain">Umbra open data (used as substitute): the spectrum is already centred → centro = 0; occupied band ≈ 78 % in both directions (≈ 1.28× oversampled), 800 × 400 crop → 3200 × 1600, spacing 0.183 m → 0.046 m and 0.409 m → 0.102 m.</div>
+  </div>
+</section>

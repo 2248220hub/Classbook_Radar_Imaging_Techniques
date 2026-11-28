@@ -1,0 +1,59 @@
+<section class="lesson" data-title="Lab 2 · Matched filter compression" data-short="Matched filter" data-badge="LAB" data-time="30 min" data-level="Intermediate"
+  data-sub="Convolving the chirp with h(t) = k c*(−t) compresses a 1 µs pulse into a sinc of width ≈ 1/B, with peak gain √(Bτ).">
+  <div class="stage" data-widget="mf"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>Transmitting a chirp of duration τ is like transmitting a pulse of duration τ_c ≈ 1/B with a much higher amplitude: same energy, squeezed in time. The matched filter does the squeezing and maximises SNR in white noise.</p></div>
+    <div class="s-key">g(t) = √(Bτ)(1 − |t|/τ) sinc[πμt(τ − |t|)] ≈ √(Bτ) sinc(πBt)</div>
+    <ul class="s-learn"><li>Energy conservation: P_po/P_pi = τ/τ_c ≈ Bτ</li><li>Matched filter H(f) = kC*(f)</li><li>−4 dB width = 1/B ≈ 0.0075 µs</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">BASIC</span>Pulse compression</h2>
+    <p>E_o = E_i ⇒ P_po τ_c = P_pi τ ⇒ P_po/P_pi = τ/τ_c ≈ τB. Techniques: <b>matched filtering</b> and <b>dechirping</b>.</p>
+    <x-f name="Matched filter and its output" tag="RESULT">
+      h(t)=k\,c^*(-t),\ k=\sqrt\mu\ (H(f_0)=1),\qquad g(t)=\sqrt{B\tau}\left(1-\frac{|t|}{\tau}\right)\text{sinc}[\pi\mu t(\tau-|t|)],\ |t|\le\tau
+      <note>Best SNR with AWGN. For high compression ratio: g(t) ≈ √(Bτ)·sinc(πBt) (amplitude in the normalisation k = √μ). Case study: B = 133.5 MHz, τ = 1 µs, N = 8192 → main-lobe width at −4 dB equal to 1/B ≈ 0.0075 µs.</note>
+      <m>h = sqrt(mi)*exp(-1j*pi*mi*(-t).^2);  w = conv(c, h);   % then multiply by T_c</m>
+    </x-f>
+    <p>Discrete time: g(t_m) = ∫c_R(τ)h(t_m − τ)dτ ≈ T_c Σₙ c_R[n] h[m − n] = g[m]: the convolution sum times the sampling step T_c (that is why the script plots T_c·|w|).</p>
+    <x-ex id="L2-1a" ans="7.49" tol="0.03" lvl="Basic">1/B for B = 133.5 MHz, in nanoseconds?
+      <hint>1/133.5e6.</hint><sol>7.49 ns = 0.0075 µs (range resolution c/2B = 1.12 m).</sol></x-ex>
+    <x-ex id="L2-1b" ans="11.55" tol="0.03" lvl="Basic">Peak of |g(t)| = √(Bτ) for Bτ = 133.5?
+      <hint>Square root.</hint><sol>√133.5 = 11.55 (power gain 133.5 = 21.3 dB).</sol></x-ex>
+  </div>
+</section>
+
+<section class="lesson" data-title="Lab 2 · Dechirping" data-short="Dechirping" data-badge="LAB" data-time="30 min" data-level="Advanced"
+  data-sub="Multiply the echo by a reference chirp centred on the scene: each target becomes a tone whose frequency μΔt gives its range.">
+  <div class="stage" data-widget="dechirp"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>Instead of a long convolution, mix the echo with a copy of the chirp delayed to the scene centre. Two parallel lines in time–frequency give a constant difference: a beat tone. An FFT turns tones into range.</p></div>
+    <div class="s-key">b(t) = c_R·rif → tone at Δf = μΔt → range offset cΔf/(2μ).</div>
+    <ul class="s-learn"><li>Reference over T₁ = 2S/c + τ</li><li>Beat frequency Δf = μΔt</li><li>B(f) = τ sinc[π(f − Δf)τ]</li></ul>
+  </aside>
+  <div class="prose">
+    <x-f name="Dechirping" tag="RESULT">
+      c_R(t)=e^{j\pi\mu[t-(t_0+\Delta t)]^2}\text{rect}_\tau[t-(t_0+\Delta t)],\quad \text{rif}(t)=e^{-j\pi\mu(t-t_0)^2}\text{rect}_{T_1}(t-t_0),\quad |B(f)|=\tau\,|\text{sinc}[\pi(f-\Delta f)\tau]|,\ \Delta f=\mu\Delta t
+      <note>Simulated model: B = 133.5 MHz, τ = 1 µs, D = 10 km (scene centre → t₀ = 2D/c), S = 200 m (scene extent → T₁ = 2S/c + τ), N = 2048 samples in τ, target at Δt = 2S/5/c (40 m from the centre) → Δf = 35.6 MHz.</note>
+      <m>b = c_r .* rif;   Bf = fftshift(fft(b, Nf));   R = f*c/(2*mi);</m>
+    </x-f>
+    <p>The correctness of the comparison between simulated and theoretical result guarantees the accuracy of the operations performed to create the simulated dechirping model.</p>
+    <x-ex id="L2-2a" ans="35.6" tol="0.05" lvl="Intermediate">μ = 133.5 MHz/µs, Δt = 2·40/(3·10⁸) s. Beat frequency Δf in MHz?
+      <hint>μΔt with Δt = 0.2667 µs.</hint><sol>133.5 × 0.26667 = 35.6 MHz.</sol></x-ex>
+  </div>
+</section>
+
+<section class="lesson" data-title="Lab 2 · Code and results" data-short="Results" data-badge="LAB" data-time="10 min" data-level="Beginner"
+  data-sub="The script for both techniques and the numbers it prints.">
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>One script, two ways to compress. The printed numbers must match the theory before using the same ideas in azimuth (Lab 6).</p></div>
+    <div class="s-key">−4 dB width ≈ 1/B; beat range = 40 m.</div>
+    <ul class="s-learn"><li>Run and compare</li><li>Significance of sidelobes</li></ul>
+  </aside>
+  <div class="prose">
+    <x-code m="ex2_compression.m"/>
+    <table><tr><th>printed (Octave run)</th><th>value</th></tr><tr><td>−4 dB width</td><td>0.0073 µs (1/B = 0.0075 µs)</td></tr>
+      <tr><td>compression gain Bτ</td><td>133.5</td></tr><tr><td>beat frequency</td><td>35.594 MHz (theory 35.600) → 40.0 m</td></tr></table>
+    <p>Sidelobes of the compressed sinc (−13.3 dB) can hide weak targets next to strong ones: that is the motivation of Lab 4 (weighting).</p>
+    <x-link href="../Lab 4 - Sidelobe control/index.html" kind="lab">Sidelobe control (Lab 4)</x-link>
+  </div>
+</section>

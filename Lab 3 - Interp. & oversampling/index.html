@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 3 · Interpolation · Radar Imaging Techniques</title>
+<meta name="description" content="SAR image formation, focusing, autofocus, ISAR and SAR statistics, with annotated diagrams, worked numbers and MATLAB labs."><meta property="og:title" content="Lab 3 · Interpolation · Radar Imaging Techniques"><meta property="og:description" content="SAR image formation, focusing, autofocus, ISAR and SAR statistics, with annotated diagrams, worked numbers and MATLAB labs.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='7' y='5' width='26' height='30' rx='4' fill='%23cfe3b2' stroke='%231d1b18' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script>try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem("radar-imaging-techniques.theme"))||"light"}catch(e){}</script>
+</head>
+<body data-unit="L3" data-root="../">
+<header class="topbar">
+  <button class="iconbtn burger" data-act="burger" aria-label="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="brand" href="../index.html"><svg viewBox="0 0 40 40"><rect x="7" y="6" width="26" height="30" rx="3" fill="none" stroke="currentColor" stroke-width="2.4"/>
+<path d="M12 6v30" stroke="currentColor" stroke-width="2.2"/><circle cx="23" cy="17" r="5" fill="var(--green)" stroke="currentColor" stroke-width="2"/>
+<path d="M17 27h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="33" cy="7" r="3" fill="var(--c-orange)" stroke="currentColor" stroke-width="1.5"/></svg><span>Radar <mark>Imaging</mark></span></a>
+  <nav class="tabs"><a class="tab on" data-view="learn" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5.5C5 4 8.5 4 12 6c3.5-2 7-2 10-.5V19c-3-1.5-6.5-1.5-10 .5-3.5-2-7-2-10-.5z"/><path d="M12 6v13.5"/></svg><span>Learn</span></a><a class="tab" data-view="practice" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span>Practice</span></a><a class="tab" data-view="code" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M2.5 8.5h19M7 13l-2 2 2 2M11 17h5"/></svg><span>Code Lab</span></a><a class="tab" data-view="sheet" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 17.5h7M17.5 14v7"/></svg><span>Cheatsheet</span></a></nav>
+  <div class="search" data-act="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Search lessons &amp; formulas…</span><kbd>Ctrl K</kbd></div>
+  <div class="topkeys"><span class="stepk"><span class="kbd">←</span><span class="kbd">→</span> step ·</span> hover symbols</div>
+  <button class="iconbtn" data-act="theme" aria-label="dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+  <div class="credit"><div class="av">✦</div><div>open classbook<b>Radar Imaging Techniques</b></div></div>
+</header>
+<div class="layout">
+  <aside class="sidebar"><nav class="tree"></nav><div class="progress"></div></aside>
+  <main class="main">
+    <div class="stepper learnonly"><div class="stepper-h">IN THIS UNIT <small id="stepper-n"></small></div><div class="dots"></div></div>
+    <div class="card">
+      <div class="crumbs"><span>Lab 3 · Interpolation</span><span class="sep">/</span><span id="crumb-sub"></span></div>
+      <div class="learnonly">
+        <div class="titlebar"><h1 id="title"></h1>
+          <div class="badges"><span class="badge y" id="b-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> </span><span class="badge g" id="b-level"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="15" width="3.2" height="6" rx="1"/><rect x="8.5" y="11" width="3.2" height="10" rx="1"/><rect x="14" y="7" width="3.2" height="14" rx="1"/><rect x="19.5" y="3" width="2.5" height="18" rx="1" opacity=".35"/></svg> </span><span class="badge p" id="b-steps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg> </span></div>
+        </div>
+        <p class="subtitle" id="subtitle"></p>
+        <section class="lesson" data-title="Lab 3 · Spectrum interpolation by zero padding" data-short="Spectrum interp." data-badge="LAB" data-time="25 min" data-level="Beginner"
+  data-sub="A rectangular pulse of N = 100 samples: its DFT samples fall exactly on the zeros of the sinc. Adding zeros in time samples the spectrum more finely.">
+  <div class="stage" data-widget="zpad"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>Where is the sinc that represents the spectrum of the rectangular signal? With N samples the DFT looks at only N frequencies, spaced 1/(NT_c), and for a rect those are exactly the nulls. Pad with zeros and the sinc appears.</p></div>
+    <div class="s-key">Zero padding in time = interpolation in frequency (no new information).</div>
+    <ul class="s-learn"><li>DFT frequencies f_k = (k−1)/(NT_c)</li><li>c₁[n] = c[n] for n ≤ N, 0 up to N₁</li><li>Spectrum sampled every F_c/N₁</li></ul>
+  </aside>
+  <div class="prose">
+    <div class="formula" data-name="DFT of N samples"><div class="f-head"><span class="t">DEFINITION</span>DFT of N samples<span class="hint">hover the symbols ↓</span></div><div class="tex">C[k]=C(f_k)=T_c\sum_{n=1}^{N}c[n]\,e^{-j2\pi\frac{(k-1)(n-1)}{N}},\qquad f_k=\frac{k-1}{NT_c},\ k=1,\dots,N</div><div class="f-note">τ = 1 µs, N = 100, T_c = 10 ns, F_c = 100 MHz: spectrum samples every 1 MHz = 1/τ — exactly the nulls of sinc(πfτ).</div><div class="codebox"><div class="cb-tabs"><button data-lang="m" data-file="" class="on">MATLAB</button><span class="fn"></span><button class="copy">copy</button></div><pre data-lang="m"><code>C = fftshift(fft(c));  f = [-Fc/2 : Fc/N : Fc/2-Fc/N];</code></pre></div></div>
+    <p>Replace c[n] with c₁[n] of N₁ samples (N₁ − N zeros): C(f) = Σ c(t_n)e^{−j2πft_n}T_c is unchanged if the sum is extended to null samples, but now it is evaluated at N₁ frequencies spaced F_c/N₁. The spectrum of the sampled signal is periodic with period F_c.</p>
+    <div class="ex" id="L3-1a" data-ans="0.1" data-tol="0.001"><div class="ex-h">EXERCISE <span class="lvl">Basic</span></div><div class="ex-q">N₁ = 1000, F_c = 100 MHz. Frequency spacing of the padded spectrum in MHz?</div><div class="ex-in"><input placeholder="your answer"> <button class="btn go check">Check</button><span class="ex-res"></span></div><details><summary>Hint</summary>F_c/N₁.</details><details><summary>Full solution</summary>100/1000 = 0.1 MHz: ten samples per sinc lobe.</details></div>
+  </div>
+</section>
+
+<section class="lesson" data-title="Lab 3 · Signal oversampling: zeros in the spectrum" data-short="Oversampling" data-badge="LAB" data-time="25 min" data-level="Intermediate"
+  data-sub="Dual operation: inserting zeros in the middle of the spectrum (where it is empty) interpolates the signal in time by the factor overs.">
+  <div class="stage" data-widget="overs"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>A band-limited signal is fully described by its samples. Add empty frequencies outside the band and transform back: you get the same signal on a finer grid, with every original sample still in place.</p></div>
+    <div class="s-key">Zeros in the empty part of the spectrum → exact interpolation, same resolution.</div>
+    <ul class="s-learn"><li>Where to put the zeros (middle, after fftshift logic)</li><li>Scaling by overs</li><li>Blue on red: original samples preserved</li></ul>
+  </aside>
+  <div class="prose">
+    <p>Take the FFT of N samples; the spectrum (not shifted) has its high frequencies in the middle. Insert (overs − 1)·N zeros there, inverse FFT and multiply by overs. The new sampling step is T_c/overs.</p>
+    <div class="codebox"><div class="cb-tabs"><button data-lang="m" data-file="" class="on">MATLAB</button><span class="fn"></span><button class="copy">copy</button></div><pre data-lang="m"><code>S  = fft(s);
+S2 = [S(1:N/2), zeros(1,(overs-1)*N), S(N/2+1:end)];   % zeros in the middle
+s2 = overs*ifft(S2);                                    % same signal, N*overs samples</code></pre></div>
+    <div class="ex mcq" id="L3-2a" data-mcq="b"><div class="ex-h">QUICK CHECK <span class="lvl">Basic</span></div><div class="ex-q">After oversampling ×4, the resolution of the signal is…</div><div class="mcq-opts"><button class="mcq-o" data-k="a"><i>A</i><span>4 times finer</span></button><button class="mcq-o" data-k="b"><i>B</i><span>unchanged: only the sample spacing is 4 times finer</span></button><button class="mcq-o" data-k="c"><i>C</i><span>4 times worse</span></button></div><span class="ex-res"></span><details class="mcq-why"><summary>Why</summary>Resolution is set by the bandwidth, which did not change; the new samples are interpolated values.</details></div>
+  </div>
+</section>
+
+<section class="lesson" data-title="Lab 3 · Oversampling a SAR image (COSMO-SkyMed ship)" data-short="Image oversampling" data-badge="LAB" data-time="30 min" data-level="Advanced"
+  data-sub="2-D FFT, check where the spectrum is empty, shift it to the middle (centro), insert zeros in rows and columns, 2-D IFFT × overs².">
+  <div class="stage" data-widget="spec2d"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>Measuring a ship's impulse response needs finer pixels than the product gives. In 2-D, the empty part of the spectrum may not be in the middle (Doppler centroid ≠ 0): find it, roll the spectrum, then pad.</p></div>
+    <div class="s-key">Shift the empty band to the centre (circshift by centro), then insert zeros.</div>
+    <ul class="s-learn"><li>Mean power spectrum along range and azimuth</li><li>The shift “centro”</li><li>naveCosmo: 0.3243 m / 0.7018 m → overs = 4</li></ul>
+  </aside>
+  <div class="prose">
+    <ol class="steps"><li>Load the complex image I (naveCosmo, pixel spacing 0.3243 m × 0.7018 m) and display |I| in dB.</li>
+      <li>FFT along range and along azimuth; average the power along the other axis to see the occupied band and the empty band.</li>
+      <li>If the empty band is not in the middle, circshift the spectrum by <i>centro</i> samples.</li>
+      <li>Insert zeros in the middle: rows ×overs, columns ×overs (overs = 4).</li>
+      <li>2-D IFFT, multiply by overs², check cuts through the peak: original samples (blue) lie on the oversampled curve (red).</li></ol>
+    <div class="codebox"><div class="cb-tabs"><button data-lang="m" data-file="ex3_interpolation_oversampling.m" class="on">MATLAB</button><span class="fn">ex3_interpolation_oversampling.m</span><button class="copy">copy</button></div><pre data-lang="m"><code>%% Exercise 1 (Ex3 slides) - Interpolation and oversampling
+% Part A: spectrum interpolation  -&gt; zero padding in TIME
+% Part B: signal interpolation    -&gt; zero padding in FREQUENCY
+% Part C: image interpolation     -&gt; zero padding of the 2-D spectrum (COSMO-SkyMed ship)
+clear all
+close all
+clc
+
+%% ================= PART A: spectrum interpolation =================
+tau = 1e-6;              % pulse duration [s]
+N   = 100;               % number of samples
+Tc  = tau/N;             % sampling interval [s]  (10 ns)
+Fc  = 1/Tc;              % sampling frequency [Hz] (100 MHz)
+t   = (0:N-1)*Tc;        % time axis
+
+c = ones(1,N);           % rectangular pulse: all samples = 1
+
+figure(1)
+plot(t*1e6, c, 'b.-')
+xlabel('Time (microsec)')
+ylabel('Signal amplitude')
+title('Rectangular pulse, N = 100 samples')
+axis([0 1 0 2])
+grid on
+
+% spectrum with the N original samples
+C = fftshift(fft(c));
+f = [-Fc/2 : Fc/N : Fc/2-Fc/N];          % frequency axis, spacing Fc/N = 1 MHz
+
+% zero padding: add N1-N zeros after the signal
+N1 = 1000;
+c1 = [c zeros(1,N1-N)];
+C1 = fftshift(fft(c1));
+f1 = [-Fc/2 : Fc/N1 : Fc/2-Fc/N1];       % spacing Fc/N1 = 0.1 MHz
+
+% theoretical spectrum of a rectangle of length tau:  |sinc(f*tau)|
+f_th = linspace(-Fc/2, Fc/2, 20001);
+x    = pi*f_th*tau;
+C_th = abs(sin(x)./x);
+C_th(x == 0) = 1;
+
+figure(2)
+subplot(2,1,1)
+plot(f*1e-6, abs(C)/max(abs(C)), 'b.-')
+hold on
+plot(f1*1e-6, abs(C1)/max(abs(C1)), 'ro-')
+xlabel('Frequency (MHz)')
+ylabel('Spectrum')
+title('Full band: -Fc/2 ... Fc/2')
+legend('N = 100', 'N1 = 1000 (zero padding)')
+axis([-50 50 0 1.1])
+grid on
+
+subplot(2,1,2)
+plot(f*1e-6, abs(C)/max(abs(C)), 'b.-')
+hold on
+plot(f1*1e-6, abs(C1)/max(abs(C1)), 'ro-')
+plot(f_th*1e-6, C_th, 'k')
+xlabel('Frequency (MHz)')
+ylabel('Spectrum')
+title('Zoom: the sinc appears only with zero padding')
+legend('N = 100', 'N1 = 1000', 'theory |sinc(f \tau)|')
+axis([-5 5 0 1.1])
+grid on
+
+%% ================= PART B: signal interpolation =================
+% a sinc pulse (like a compressed radar echo) sampled just above Nyquist
+B   = 10e6;              % signal bandwidth [Hz]
+Fs  = 12.5e6;            % sampling frequency [Hz] = 1.25 B
+Ts  = 1/Fs;
+M   = 64;                % number of samples
+tm  = (-M/2:M/2-1)*Ts;   % time axis
+t0  = 0.4*Ts;            % true peak position: between two samples!
+
+x = B*(tm - t0);
+g = sin(pi*x)./(pi*x);
+g(x == 0) = 1;
+
+% go to frequency, add zeros on BOTH sides (spectrum is centred by fftshift)
+overs = 8;
+M1 = overs*M;
+G  = fftshift(fft(g));
+G1 = [zeros(1,(M1-M)/2) G zeros(1,(M1-M)/2)];
+g1 = overs*ifft(ifftshift(G1));          % factor overs: ifft divides by M1, not M
+t1 = (-M1/2:M1/2-1)*Ts/overs;            % new time axis, spacing Ts/overs
+
+% true continuous signal for comparison
+tt = linspace(tm(1), tm(end), 5000);
+xx = B*(tt - t0);
+g_true = sin(pi*xx)./(pi*xx);
+g_true(xx == 0) = 1;
+
+figure(3)
+plot(tt*1e6, g_true, 'k')
+hold on
+plot(tm*1e6, real(g), 'bo')
+plot(t1*1e6, real(g1), 'r.-')
+xlabel('Time (microsec)')
+ylabel('Amplitude')
+title('Signal interpolation by zero padding in frequency (x8)')
+legend('true signal', 'original samples', 'interpolated')
+axis([-0.6 0.6 -0.3 1.1])
+grid on
+
+fprintf('Part B: peak of original samples = %.3f, after interpolation = %.3f (true = 1)\n', ...
+        max(real(g)), max(real(g1)))
+
+%% ================= PART C: image interpolation =================
+if exist('naveCosmo.mat', 'file')
+    load naveCosmo                       % loads the complex SAR image I
+else
+    % no data file: build a test image with the same size and the same kind of spectrum
+    disp('naveCosmo.mat not found -&gt; using a simulated ship image')
+    n_r = 350;  n_c = 120;
+    scene = 0.02*(randn(n_r,n_c) + 1j*randn(n_r,n_c));          % sea
+    for k = 1:150                                               % ship = bright points
+        a  = 2*pi*rand;
+        rr = round(175 + 125*cos(a)*rand);
+        cc = round(60 + 11*sin(a)*rand);
+        scene(rr,cc) = scene(rr,cc) + (1 + 4*rand)*exp(1j*2*pi*rand);
+    end
+    mask_r = ones(n_r,1);  mask_r(116:235) = 0;   % range band (gap in the middle)
+    mask_a = zeros(1,n_c); mask_a(1:97)    = 1;   % azimuth band NOT centred (Doppler centroid)
+    I = ifft2(fft2(scene) .* (mask_r*mask_a));
+    I = I + 2e-4*(randn(n_r,n_c) + 1j*randn(n_r,n_c));        % small receiver noise
+end
+
+[n_righe, n_colonne] = size(I);
+range_spacing   = 0.3243;                % [m] pixel spacing in slant range
+azimuth_spacing = 0.7018;                % [m] pixel spacing in azimuth
+range   = [-n_righe/2:n_righe/2-1]*range_spacing;
+azimuth = [-n_colonne/2:n_colonne/2-1]*azimuth_spacing;
+
+figure(4)
+imagesc(azimuth, range, 20*log10(abs(I)/max(max(abs(I)))))
+xlabel('Azimuth (m)')
+ylabel('Slant range (m)')
+title('Original image (dB)')
+caxis([-40 0])
+colorbar
+
+% range spectrum (FFT along columns = along range)
+I_fr = fft(I, [], 1);
+figure(5)
+imagesc(20*log10(abs(I_fr)/max(max(abs(I_fr)))))
+xlabel('Azimuth sample')
+ylabel('Range frequency sample')
+title('Range spectrum')
+caxis([-40 0])
+
+media_fr = mean(abs(I_fr').^2);          % average power for each range frequency
+figure(6)
+plot(10*log10(media_fr/max(media_fr)))
+xlabel('Range frequency sample')
+ylabel('dB')
+title('Mean range spectrum: empty band in the middle')
+grid on
+
+% azimuth spectrum (FFT along rows = along azimuth)
+I_fa = fft(I, [], 2);
+figure(7)
+imagesc(20*log10(abs(I_fa)/max(max(abs(I_fa)))))
+xlabel('Azimuth frequency sample')
+ylabel('Range sample')
+title('Azimuth spectrum')
+caxis([-40 0])
+
+media_fa = mean(abs(I_fa).^2);           % average power for each azimuth frequency
+figure(8)
+plot(10*log10(media_fa/max(media_fa)))
+xlabel('Azimuth frequency sample')
+ylabel('dB')
+title('Mean azimuth spectrum: band not centred (Doppler centroid)')
+grid on
+
+% centre of the occupied azimuth band
+centro = round((max(find(media_fa &gt; 0.1*max(media_fa))) + min(find(media_fa &gt; 0.1*max(media_fa))))/2);
+
+% 2-D spectrum, then move the azimuth band so that the empty part is in the middle
+I_fr_fa = fft(I_fr, [], 2);
+I_fr_fa = [I_fr_fa(:,centro+1:n_colonne) I_fr_fa(:,1:centro)];
+figure(9)
+imagesc(20*log10(abs(I_fr_fa)/max(max(abs(I_fr_fa)))))
+xlabel('Azimuth frequency sample')
+ylabel('Range frequency sample')
+title('2-D spectrum after azimuth band shift')
+caxis([-40 0])
+
+% insert zeros in the middle of both frequency axes
+overs = 4;
+I_fr_fa_over = [I_fr_fa(1:n_righe/2,:); zeros((overs-1)*n_righe,n_colonne); I_fr_fa(n_righe/2+1:n_righe,:)];
+I_fr_fa_over = [I_fr_fa_over(:,1:n_colonne/2) zeros(n_righe*overs,(overs-1)*n_colonne) I_fr_fa_over(:,n_colonne/2+1:n_colonne)];
+
+% back to the image domain
+I_fr_over = ifft(I_fr_fa_over, [], 2);
+I_over    = (overs^2)*ifft(I_fr_over, [], 1);
+
+range_overs   = [-n_righe*overs/2:n_righe*overs/2-1]*range_spacing/overs;
+azimuth_overs = [-n_colonne*overs/2:n_colonne*overs/2-1]*azimuth_spacing/overs;
+
+figure(10)
+imagesc(azimuth_overs, range_overs, 20*log10(abs(I_over)/max(max(abs(I_over)))))
+xlabel('Azimuth (m)')
+ylabel('Slant range (m)')
+title('Oversampled image x4 (dB)')
+caxis([-40 0])
+colorbar
+
+% cuts through the brightest pixel: original (blue) vs oversampled (red)
+[i, j] = find(abs(I) == max(max(abs(I))));
+i_overs = (i-1)*overs + 1;
+j_overs = (j-1)*overs + 1;
+
+figure(11)
+plot(azimuth, 20*log10(abs(I(i,:))), 'b.-')
+hold on
+plot(azimuth_overs, 20*log10(abs(I_over(i_overs,:))), 'ro-')
+xlabel('Azimuth (m)')
+ylabel('dB')
+title('Azimuth cut through the brightest pixel')
+legend('original', 'oversampled x4')
+grid on
+
+figure(12)
+plot(range, 20*log10(abs(I(:,j))), 'b.-')
+hold on
+plot(range_overs, 20*log10(abs(I_over(:,j_overs))), 'ro-')
+xlabel('Slant range (m)')
+ylabel('dB')
+title('Range cut through the brightest pixel')
+legend('original', 'oversampled x4')
+grid on
+
+% check: the original pixels are still there inside the oversampled image (magnitude)
+fprintf('Part C: image %d x %d -&gt; %d x %d, centro = %d\n', n_righe, n_colonne, size(I_over,1), size(I_over,2), centro)
+fprintf('Part C: max |original - oversampled at original positions| = %.2e (relative)\n', ...
+        max(max(abs(abs(I_over(1:overs:end,1:overs:end)) - abs(I)))) / max(abs(I(:))))</code></pre></div>
+    <div class="plain">Umbra open data (used as substitute): the spectrum is already centred → centro = 0; occupied band ≈ 78 % in both directions (≈ 1.28× oversampled), 800 × 400 crop → 3200 × 1600, spacing 0.183 m → 0.046 m and 0.409 m → 0.102 m.</div>
+  </div>
+</section>
+
+      </div>
+      <div class="view v-practice"><h1 style="margin:6px 0 2px">Practice</h1><p class="subtitle">Every exercise and quick check of this unit in one place. Numbers are checked to about 1%; fractions like 1/3 are accepted.</p></div>
+      <div class="view v-code"><h1 style="margin:6px 0 2px">Code Lab</h1><p class="subtitle">Every MATLAB snippet of this unit. Full, tested files are in the <code>code</code> folder next to this page.</p></div>
+      <div class="view v-sheet"><h1 style="margin:6px 0 2px">Cheatsheet</h1><p class="subtitle">All the formulas and definitions of this unit. Hover any symbol for its name, meaning and code.</p></div>
+    </div>
+  </main>
+  <aside class="right learnonly">
+    <div class="rcard">
+      <div class="rtop"><span id="r-step"></span><span class="badge" id="r-badge"></span></div>
+      <h2 id="r-title"></h2>
+      <div id="r-body"></div>
+      <div class="keyidea" id="r-key"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3c.5 4 2 5.5 6 6-4 .5-5.5 2-6 6-.5-4-2-5.5-6-6 4-.5 5.5-2 6-6zM18.5 15.5c.2 1.6.9 2.3 2.5 2.5-1.6.2-2.3.9-2.5 2.5-.2-1.6-.9-2.3-2.5-2.5 1.6-.2 2.3-.9 2.5-2.5z"/></svg><b>KEY IDEA</b><span id="r-key-t"></span></div>
+      <div class="navbtns"><button class="btn back" id="r-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> Back</button><button class="btn next" id="r-next"><span id="r-next-t">Next</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+    </div>
+    <div class="rcard"><div class="rtop">YOU'LL LEARN</div><ul class="learn" id="r-learn"></ul></div>
+  </aside>
+</div>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/katex/auto-render.min.js"></script>
+<script src="../assets/js/course.js"></script>
+<script src="../assets/js/plot.js"></script>
+<script src="../assets/js/symbols-common.js"></script>
+<script src="widgets.js"></script>
+<script src="../assets/js/app.js"></script>
+</body></html>

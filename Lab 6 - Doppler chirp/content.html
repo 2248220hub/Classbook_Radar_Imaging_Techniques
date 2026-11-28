@@ -1,0 +1,59 @@
+<section class="lesson" data-title="Lab 6 · The azimuth (Doppler) chirp of a stripmap SAR" data-short="Azimuth signal" data-badge="LAB" data-time="25 min" data-level="Intermediate"
+  data-sub="H = 5 km, ψ = 5°, λ = 3 cm, dₐ = 2 m, V = 120 m/s, PRF = 1000 Hz: compute R₀, Tₐ, Kₐ, B_d and read them in the professor's raw signal.">
+  <div class="stage" data-widget="azsig"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>One range cell of a stripmap SAR, already range-compressed and migration-corrected, contains an azimuth chirp. Before compressing it, check every parameter of the chirp from the geometry, then measure it in the data.</p></div>
+    <div class="s-key">R₀ = 57368.6 m, Tₐ = 7.171 s, Kₐ = 16.734 Hz/s, B_d = 120 Hz, PRF/B_d = 8.3.</div>
+    <ul class="s-learn"><li>Derived quantities step by step</li><li>Doppler rate estimated by a parabola fit of the phase</li><li>No Doppler aliasing (PRF ≫ B_d)</li></ul>
+  </aside>
+  <div class="prose">
+    <x-steps title="Derived quantities" delay="2">
+      <step>R₀ = H/sin ψ = 5000/sin 5° = <b>57368.6 m</b>.</step>
+      <step>θₐ = λ/dₐ = 0.015 rad → Ls = R₀θₐ = <b>860.5 m</b> → Tₐ = Ls/V = <b>7.171 s</b>.</step>
+      <step>Kₐ = 2V²/(λR₀) = <b>16.734 Hz/s</b>; B_d = 2V/dₐ = <b>120 Hz</b> = KₐTₐ.</step>
+      <step>PRF/B_d = 1000/120 = 8.3: no Doppler aliasing. Expected resolution 1/B_d = 8.3 ms → <b>dₐ/2 = 1 m</b> along track.</step>
+    </x-steps>
+    <x-f name="Azimuth signal of one range cell" tag="RESULT">
+      s(t_a)=\text{rect}_{T_a}(t_a)\,e^{-j\frac{4\pi}{\lambda}\sqrt{R_0^2+(Vt_a)^2}}\approx e^{-j\frac{4\pi R_0}{\lambda}}e^{-j\pi K_at_a^2}
+      <note>Phase fit: polyfit(t, unwrap(angle(s)), 2) gives p(1) = −πKₐ; the sign tells the direction of the chirp in the file.</note>
+      <m>ph = unwrap(angle(s(on)));  p = polyfit(t(on), ph, 2);  Ka_est = p(1)/pi;</m>
+    </x-f>
+  </div>
+</section>
+
+<section class="lesson" data-title="Lab 6 · Compression: matched filter (time, frequency) and dechirping" data-short="Compression" data-badge="LAB" data-time="30 min" data-level="Intermediate"
+  data-sub="Three ways to compress the azimuth chirp, same result: a sinc of −3 dB width 0.886·dₐ/2 = 0.88 m.">
+  <div class="stage" data-widget="azcomp"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>The same three tools of Lab 2, now along slow time: convolution with the conjugate reversed chirp, product of spectra, or multiplication by the conjugate chirp followed by an FFT.</p></div>
+    <div class="s-key">−3 dB width 0.88 m, −4 dB width 1.01 m ≈ dₐ/2.</div>
+    <ul class="s-learn"><li>conv(s, h, 'same') vs ifft(fft·fft)</li><li>Dechirping: tone frequency → position −fV/Kₐ</li><li>Measure the widths by interpolation</li></ul>
+  </aside>
+  <div class="prose">
+    <x-f name="Theoretical compressed signal" tag="RESULT">
+      |y(t)|=(T_a-|t|)\left|\text{sinc}[K_at(T_a-|t|)]\right|,\qquad x=Vt
+      <note>Same formula as the range chirp of Lab 2 with μ → Kₐ, τ → Tₐ. −3 dB width of a sinc = 0.886/B_d in time → 0.886·V/B_d = 0.886 m.</note>
+      <m>h = conj(fliplr(ref));  y_t = conv(s, h, 'same');                % time domain
+y_f = ifft(fft(s,L).*fft(h,L));  y_f = y_f(M+1:M+N);            % frequency domain
+d = s.*exp(-1j*pi*sgn*Ka*t.^2);  D = fftshift(fft(d, 8*N));      % dechirping</m>
+    </x-f>
+    <x-ex id="L6-2a" ans="0.886" tol="0.01" lvl="Basic">−3 dB width (m) of the compressed response for dₐ = 2 m?
+      <hint>0.886·dₐ/2.</hint><sol>0.886 × 1 = 0.886 m (the script measures 0.88 m; −4 dB width 1.01 m).</sol></x-ex>
+  </div>
+</section>
+
+<section class="lesson" data-title="Lab 6 · Code and results" data-short="Results" data-badge="LAB" data-time="10 min" data-level="Beginner"
+  data-sub="The complete script and the table of results to present.">
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>The same script works on the professor's .mat file (choose it in the dialog) or simulates the signal if no file is selected.</p></div>
+    <div class="s-key">Time and frequency matched filters coincide; dechirping gives the same width.</div>
+    <ul class="s-learn"><li>Run the script</li><li>Read the printed values</li></ul>
+  </aside>
+  <div class="prose">
+    <x-code m="doppler_chirp_compression.m"/>
+    <table><tr><th>quantity</th><th>value</th></tr><tr><td>R₀</td><td>57368.6 m</td></tr><tr><td>Ls, Tₐ</td><td>860.5 m, 7.171 s</td></tr>
+      <tr><td>Kₐ, B_d</td><td>16.734 Hz/s, 120 Hz</td></tr><tr><td>PRF/B_d</td><td>8.3</td></tr>
+      <tr><td>−3 dB width (MF)</td><td>0.88 m (theory 0.886 m)</td></tr><tr><td>−4 dB width (MF)</td><td>1.01 m ≈ dₐ/2</td></tr></table>
+    <x-link href="../04. Focusing RDA/index.html#s7" kind="back">Theory: azimuth compression in the RDA</x-link>
+  </div>
+</section>

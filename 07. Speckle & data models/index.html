@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>07. Speckle &amp; data models · Radar Imaging Techniques</title>
+<meta name="description" content="SAR image formation, focusing, autofocus, ISAR and SAR statistics, with annotated diagrams, worked numbers and MATLAB labs."><meta property="og:title" content="07. Speckle &amp; data models · Radar Imaging Techniques"><meta property="og:description" content="SAR image formation, focusing, autofocus, ISAR and SAR statistics, with annotated diagrams, worked numbers and MATLAB labs.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='7' y='5' width='26' height='30' rx='4' fill='%23cfe3b2' stroke='%231d1b18' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script>try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem("radar-imaging-techniques.theme"))||"light"}catch(e){}</script>
+</head>
+<body data-unit="07" data-root="../">
+<header class="topbar">
+  <button class="iconbtn burger" data-act="burger" aria-label="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="brand" href="../index.html"><svg viewBox="0 0 40 40"><rect x="7" y="6" width="26" height="30" rx="3" fill="none" stroke="currentColor" stroke-width="2.4"/>
+<path d="M12 6v30" stroke="currentColor" stroke-width="2.2"/><circle cx="23" cy="17" r="5" fill="var(--green)" stroke="currentColor" stroke-width="2"/>
+<path d="M17 27h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="33" cy="7" r="3" fill="var(--c-orange)" stroke="currentColor" stroke-width="1.5"/></svg><span>Radar <mark>Imaging</mark></span></a>
+  <nav class="tabs"><a class="tab on" data-view="learn" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5.5C5 4 8.5 4 12 6c3.5-2 7-2 10-.5V19c-3-1.5-6.5-1.5-10 .5-3.5-2-7-2-10-.5z"/><path d="M12 6v13.5"/></svg><span>Learn</span></a><a class="tab" data-view="practice" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span>Practice</span></a><a class="tab" data-view="code" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M2.5 8.5h19M7 13l-2 2 2 2M11 17h5"/></svg><span>Code Lab</span></a><a class="tab" data-view="sheet" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 17.5h7M17.5 14v7"/></svg><span>Cheatsheet</span></a></nav>
+  <div class="search" data-act="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Search lessons &amp; formulas…</span><kbd>Ctrl K</kbd></div>
+  <div class="topkeys"><span class="stepk"><span class="kbd">←</span><span class="kbd">→</span> step ·</span> hover symbols</div>
+  <button class="iconbtn" data-act="theme" aria-label="dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+  <div class="credit"><div class="av">✦</div><div>open classbook<b>Radar Imaging Techniques</b></div></div>
+</header>
+<div class="layout">
+  <aside class="sidebar"><nav class="tree"></nav><div class="progress"></div></aside>
+  <main class="main">
+    <div class="stepper learnonly"><div class="stepper-h">IN THIS UNIT <small id="stepper-n"></small></div><div class="dots"></div></div>
+    <div class="card">
+      <div class="crumbs"><span>07. Speckle &amp; data models</span><span class="sep">/</span><span id="crumb-sub"></span></div>
+      <div class="learnonly">
+        <div class="titlebar"><h1 id="title"></h1>
+          <div class="badges"><span class="badge y" id="b-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> </span><span class="badge g" id="b-level"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="15" width="3.2" height="6" rx="1"/><rect x="8.5" y="11" width="3.2" height="10" rx="1"/><rect x="14" y="7" width="3.2" height="14" rx="1"/><rect x="19.5" y="3" width="2.5" height="18" rx="1" opacity=".35"/></svg> </span><span class="badge p" id="b-steps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg> </span></div>
+        </div>
+        <p class="subtitle" id="subtitle"></p>
+        <section class="lesson" data-title="Direct and inverse problem, SAR products" data-short="Direct & inverse" data-badge="CONCEPT" data-time="15 min" data-level="Beginner"
+  data-sub="Part II starts from the image: the inverse problem needs statistical models of the data, and the products of a SAR mission are the data we model.">
+  <div class="stage" data-widget="products"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>Part I built the image from the scene (direct problem). Now we go back: from the pixels to the reflectivity, the targets and the classes of the scene. Speckle hides σ, so every estimator needs a statistical model of the data.</p></div>
+    <div class="s-key">Direct: scene → image. Inverse: image → information, through data models.</div>
+    <ul class="s-learn"><li>Direct vs inverse problem</li><li>COSMO-SkyMed product levels 0, 1A–1D</li><li>The data models path of this unit</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">BASIC</span>Two directions</h2>
+    <p><b>Direct problem</b> (scene → image): scattering from the elementary scatterers in each resolution cell, coherent imaging through the SAR point spread function; result: speckle and the statistical data models. <b>Inverse problem</b> (image → information): estimate the RCS σ and texture parameters from the pixels, detect targets, segment and classify regions. Speckle masks σ: inversion needs statistical models of the data, on which every model-based inversion (estimation, filtering, classification) relies.</p>
+    <table><tr><th>level</th><th>COSMO-SkyMed product</th><th>data and geometry</th><th>data model</th></tr>
+      <tr><td>0</td><td>RAW</td><td>raw complex echoes, unfocused</td><td>input to focusing</td></tr>
+      <tr><td>1A</td><td>SCS Single-look Complex Slant</td><td>complex I/Q, single look, slant range, zero Doppler</td><td>single-look: I/Q, phase, amplitude, intensity</td></tr>
+      <tr><td>1B</td><td>DGM Detected Ground Multi-look</td><td>detected, multilook, ground range, not geocoded</td><td>multilook: gamma / square-root gamma, ENL</td></tr>
+      <tr><td>1C</td><td>GEC Geocoded Ellipsoid Corrected</td><td>as 1B, geocoded on the ellipsoid (no DEM): terrain distortions remain</td><td>as 1B; resampling can correlate pixels</td></tr>
+      <tr><td>1D</td><td>GTC Geocoded Terrain Corrected</td><td>as 1C, terrain corrected with a DEM (orthorectified)</td><td>as 1C</td></tr></table>
+    <p>Data models path: <b>(1) speckle</b> — physical origin and single-look statistics; <b>(2) information and multilook</b> — what a pixel tells about the RCS, averaging L looks; <b>(3) multiplicative noise model</b> — observed intensity = RCS × unit-mean speckle; <b>(4) texture and product model</b> — gamma-distributed RCS and the K-distribution for natural clutter.</p>
+  </div>
+</section>
+
+<section class="lesson" data-title="Speckle: physical origin" data-short="Speckle origin" data-badge="ANIMATION" data-time="20 min" data-level="Intermediate"
+  data-sub="Each resolution cell sums the echoes of many scatterers with random phases: the result is a random walk in the complex plane.">
+  <div class="stage" data-widget="walk"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>A field, a forest, the sea: every resolution cell contains many elementary scatterers. Their echoes add as vectors with phases that depend on positions to a fraction of λ — effectively random. Two neighbouring cells, same σ, very different sums.</p></div>
+    <div class="s-key">Speckle is noise-like, but it is not noise: a real, repeatable electromagnetic measurement.</div>
+    <ul class="s-learn"><li>Global echo Ae^{jφ} = Σ A_k e^{jφ_k}</li><li>Random phases from sub-wavelength positions</li><li>Central limit theorem → Gaussian I/Q</li></ul>
+  </aside>
+  <div class="prose">
+    <p>The noise-like granularity of coherent imaging systems (SAR, laser, sonar, ultrasound) is called <b>speckle</b>. Distributed targets: each resolution cell contains many discrete scatterers.</p>
+    <div class="formula" data-name="Global echo of a resolution cell"><div class="f-head"><span class="t">DEFINITION</span>Global echo of a resolution cell<span class="hint">hover the symbols ↓</span></div><div class="tex">Ae^{j\phi}=\sum_{k=1}^{\h{N}{N}}A_k\,e^{j\phi_k}</div><div class="f-note">The sum runs over all scatterers in the cell, weighted by the SAR point spread function. Amplitudes A_k and phases φ_k of the individual scatterers are unobservable. The noise-like behaviour comes mainly from the random phase differences between scatterers.</div><div class="codebox"><div class="cb-tabs"><button data-lang="m" data-file="" class="on">MATLAB</button><span class="fn"></span><button class="copy">copy</button></div><pre data-lang="m"><code>z = sum(Ak .* exp(1j*2*pi*rand(N,1)));</code></pre></div></div>
+    <div class="ex mcq" id="u07-2a" data-mcq="b"><div class="ex-h">QUICK CHECK <span class="lvl">Basic</span></div><div class="ex-q">Two images of the same field acquired twice with exactly the same geometry and an unchanged scene show…</div><div class="mcq-opts"><button class="mcq-o" data-k="a"><i>A</i><span>independent speckle patterns</span></button><button class="mcq-o" data-k="b"><i>B</i><span>the same speckle pattern: speckle is a deterministic, repeatable measurement</span></button><button class="mcq-o" data-k="c"><i>C</i><span>no speckle at all</span></button></div><span class="ex-res"></span><details class="mcq-why"><summary>Why</summary>Speckle is not thermal noise: it changes only if scatterers move or the geometry changes (that is why repeat-pass interferometry works).</details></div>
+  </div>
+</section>
+
+<section class="lesson" data-title="Single-look speckle statistics" data-short="Single-look stats" data-badge="MATH" data-time="30 min" data-level="Intermediate"
+  data-sub="Gaussian I/Q, uniform phase, Rayleigh amplitude, exponential intensity, Fisher–Tippett log-intensity: all controlled by a single parameter σ.">
+  <div class="stage" data-widget="stats"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>Five ways to display the same complex pixel. In a uniform area all of them depend on one number, σ, the mean intensity. What changes is how noisy each one looks: the coefficient of variation.</p></div>
+    <div class="s-key">Amplitude CV = 0.52, intensity CV = 1, log-intensity SD = 5.6 dB: speckle is multiplicative.</div>
+    <ul class="s-learn"><li>Three hypotheses → Gaussian I/Q</li><li>Rayleigh, exponential, Fisher–Tippett</li><li>Means, variances, CV</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">BASIC</span>Hypotheses</h2>
+    <p>(1) slant-range resolution spans many wavelengths; (2) phase φ_k uniform on (−π, π], independent of A_k; (3) many identical scatterers → central limit theorem. Then z₁ = A cosφ and z₂ = A sinφ are independent, identically distributed Gaussian, zero mean, variance σ/2, and the observed phase is uniform whatever the target: it carries no information about σ.</p>
+    <div class="formula" data-name="In-phase/quadrature and phase"><div class="f-head"><span class="t">RESULT</span>In-phase/quadrature and phase<span class="hint">hover the symbols ↓</span></div><div class="tex">P_{z_1,z_2}(z_1,z_2)=\frac{1}{\pi\sigma}\exp\!\left(-\frac{z_1^2+z_2^2}{\sigma}\right),\qquad P_\phi(\phi)=\frac{1}{2\pi},\ \phi\in(-\pi,\pi]</div></div>
+    <div class="formula" data-name="Amplitude: Rayleigh"><div class="f-head"><span class="t">RESULT</span>Amplitude: Rayleigh<span class="hint">hover the symbols ↓</span></div><div class="tex">P_A(A)=\frac{2A}{\sigma}\exp\!\left(-\frac{A^2}{\sigma}\right),\quad \langle A\rangle=\frac{\sqrt{\pi\sigma}}{2},\quad SD[A]=\sqrt{1-\frac{\pi}{4}}\,\sqrt\sigma,\quad CV_A=\sqrt{\frac{4}{\pi}-1}\approx0.52</div><div class="codebox"><div class="cb-tabs"><button data-lang="m" data-file="" class="on">MATLAB</button><span class="fn"></span><button class="copy">copy</button></div><pre data-lang="m"><code>A = abs(z);  CV = std(A)/mean(A);   % 0.52</code></pre></div></div>
+    <div class="formula" data-name="Intensity: negative exponential"><div class="f-head"><span class="t">RESULT</span>Intensity: negative exponential<span class="hint">hover the symbols ↓</span></div><div class="tex">P_I(I)=\frac{1}{\sigma}\exp\!\left(-\frac{I}{\sigma}\right),\quad \langle I\rangle=SD[I]=\sigma,\quad CV_I=1</div><div class="codebox"><div class="cb-tabs"><button data-lang="m" data-file="" class="on">MATLAB</button><span class="fn"></span><button class="copy">copy</button></div><pre data-lang="m"><code>I = abs(z).^2;  CV = std(I)/mean(I);  % 1</code></pre></div></div>
+    <div class="formula" data-name="Log intensity: Fisher–Tippett"><div class="f-head"><span class="t">RESULT</span>Log intensity: Fisher–Tippett<span class="hint">hover the symbols ↓</span></div><div class="tex">P_D(D)=\frac{e^D}{\sigma}\exp\!\left(-\frac{e^D}{\sigma}\right),\ D=\ln I,\quad \langle D\rangle=\ln\sigma-\gamma_E,\quad var[D]=\frac{\pi^2}{6},\quad \gamma_E\approx0.5772</div><div class="f-note">In decibels D_n = 10log₁₀I = KD with K = 10log₁₀e ≈ 4.34: SD[D_n] = Kπ/√6 ≈ 5.6 dB everywhere — the variance is independent of the mean: speckle becomes additive. The mean is biased: ⟨D⟩ = lnσ − γ_E.</div><div class="codebox"><div class="cb-tabs"><button data-lang="m" data-file="" class="on">MATLAB</button><span class="fn"></span><button class="copy">copy</button></div><pre data-lang="m"><code>Dn = 10*log10(I);  std(Dn)   % about 5.57 dB</code></pre></div></div>
+    <table><tr><th>representation</th><th>distribution</th><th>mean</th><th>spread</th><th>information</th></tr>
+      <tr><td>in-phase / quadrature</td><td>Gaussian</td><td>0</td><td>variance σ/2</td><td>local variance only</td></tr>
+      <tr><td>phase φ</td><td>uniform</td><td>—</td><td>target independent</td><td>none</td></tr>
+      <tr><td>amplitude A</td><td>Rayleigh</td><td>√(πσ)/2</td><td>CV ≈ 0.52</td><td>mean (wide PDF)</td></tr>
+      <tr><td>intensity I</td><td>neg. exponential</td><td>σ</td><td>CV = 1</td><td>mean (large dynamic range)</td></tr>
+      <tr><td>log intensity D</td><td>Fisher–Tippett</td><td>lnσ − γ_E</td><td>variance π²/6</td><td>mean (variance standardised)</td></tr></table>
+    <div class="ex" id="u07-3a" data-ans="5.57" data-tol="0.03"><div class="ex-h">EXERCISE <span class="lvl">Intermediate</span></div><div class="ex-q">Standard deviation of single-look intensity in dB (K = 10/ln10)?</div><div class="ex-in"><input placeholder="your answer"> <button class="btn go check">Check</button><span class="ex-res"></span></div><details><summary>Hint</summary>Kπ/√6.</details><details><summary>Full solution</summary>4.343 × 3.1416/2.4495 = 5.57 dB.</details></div>
+  </div>
+</section>
+
+<section class="lesson" data-title="Information content and multilook" data-short="Multilook" data-badge="MATH" data-time="25 min" data-level="Intermediate"
+  data-sub="A pixel is one sample, σ is the parameter. Averaging L independent looks gives a gamma-distributed estimate with variance σ²/L.">
+  <div class="stage" data-widget="multilook"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>One single-look pixel estimates σ with 100 % relative error. Average four independent looks and the error halves; the price is resolution, because looks are made by splitting the bandwidth or averaging neighbours.</p></div>
+    <div class="s-key">σ̂ = (1/L)ΣI_k: gamma PDF, var = σ²/L, ENL = ⟨I⟩²/var[I].</div>
+    <ul class="s-learn"><li>⟨I⟩ = σ: incoherent sum</li><li>ML estimate from L looks</li><li>Gamma PDF, ENL; multilook vs spatial averaging</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">BASIC</span>What a pixel says</h2>
+    <p>Uniform distributed target: information per pixel is low — each pixel only supplies σ, with limited accuracy. Non-uniform, textured target: a few parameters beyond the mean. Point or resolved targets: information is high (bright point scatterers or resolved objects are not speckled). Two quantities must not be confused: the <b>measured value at each pixel</b> (one random sample of interfering wavelets) and the <b>parameter σ</b> (specific to each pixel: the parameter of the distribution the sample comes from).</p>
+    <div class="formula" data-name="The mean intensity"><div class="f-head"><span class="t">RESULT</span>The mean intensity<span class="hint">hover the symbols ↓</span></div><div class="tex">\langle I\rangle=\langle AA^*\rangle=\sum_j\sum_k\langle A_jA_ke^{i(\phi_j-\phi_k)}\rangle=\sum_k\langle A_k^2\rangle=\h{sigma}{\sigma}</div><div class="f-note">Amplitudes and phases independent across scatterers: all cross terms (j ≠ k) vanish. σ is the incoherent sum of the mean intensities of all scatterers, independent of their geometry. The observed intensity is deterministic and repeatable, but best treated as a random estimate of σ.</div></div>
+    <div class="formula" data-name="Multilook: ML estimate and gamma PDF"><div class="f-head"><span class="t">RESULT</span>Multilook: ML estimate and gamma PDF<span class="hint">hover the symbols ↓</span></div><div class="tex">\hat\sigma=\frac{1}{L}\sum_{k=1}^{L}I_k,\qquad P_I(I)=\frac{1}{\Gamma(L)}\left(\frac{L}{\sigma}\right)^LI^{L-1}e^{-LI/\sigma},\qquad var[I]=\frac{\sigma^2}{L},\qquad ENL=\frac{\langle I\rangle^2}{var[I]}</div><div class="f-note">Single pixel: σ̂ = z₁² + z₂² = I. Moments ⟨Iᵐ⟩ = Γ(L+m)/Γ(L)·(σ/L)ᵐ. ENL = number of independent intensity values averaged per pixel; non-integer if the looks are correlated; also describes the smoothing of post-processing (speckle filters).</div><div class="codebox"><div class="cb-tabs"><button data-lang="m" data-file="" class="on">MATLAB</button><span class="fn"></span><button class="copy">copy</button></div><pre data-lang="m"><code>Iml = mean(I,3);   ENL = mean(Iml(:))^2 / var(Iml(:));</code></pre></div></div>
+    <p><b>Multilook processing</b>: split the synthetic-aperture Doppler bandwidth into L sub-bands (looks) and average them — each look uses 1/L of the bandwidth → resolution degraded by L. <b>Spatial averaging</b>: assume σ constant over a neighbourhood and average L independent pixels — acts as a low-pass filter, resolution degraded. For display the square root (L-look amplitude, square-root gamma) is preferred: reduced dynamic range. ERS PRI images are 3-look.</p>
+    <div class="formula" data-name="L-look amplitude: square-root gamma"><div class="f-head"><span class="t">RESULT</span>L-look amplitude: square-root gamma<span class="hint">hover the symbols ↓</span></div><div class="tex">P_A(A)=\frac{2}{\Gamma(L)}\left(\frac{L}{\sigma}\right)^LA^{2L-1}\exp\!\left(-\frac{LA^2}{\sigma}\right),\qquad \langle A^m\rangle=\frac{\Gamma(L+m/2)}{\Gamma(L)}\left(\frac{\sigma}{L}\right)^{m/2}</div><div class="f-note">Sanity checks: m = 2k gives the k-th moment of the intensity; L = 1 gives the exponential and Rayleigh PDFs.</div></div>
+    <div class="ex" id="u07-4a" data-ans="0.577" data-tol="0.003"><div class="ex-h">EXERCISE <span class="lvl">Basic</span></div><div class="ex-q">Coefficient of variation of 3-look intensity?</div><div class="ex-in"><input placeholder="your answer"> <button class="btn go check">Check</button><span class="ex-res"></span></div><details><summary>Hint</summary>CV = 1/√L.</details><details><summary>Full solution</summary>1/√3 = 0.577.</details></div>
+  </div>
+</section>
+
+<section class="lesson" data-title="Multiplicative noise model" data-short="Multiplicative" data-badge="CONCEPT" data-time="15 min" data-level="Intermediate"
+  data-sub="Observed intensity = RCS × unit-mean speckle: fluctuations scale with the mean, and become additive in the log domain.">
+  <div class="stage" data-widget="mult"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>Brighter areas fluctuate more in absolute terms: exactly what a multiplication does. In decibels the same multiplication becomes an addition of a constant-variance noise — which is why SAR images are displayed and filtered in dB or log.</p></div>
+    <div class="s-key">I = σ·n, ⟨n⟩ = 1: deterministic RCS × random speckle.</div>
+    <ul class="s-learn"><li>Intensity and complex form</li><li>Unit-mean speckle n</li><li>Why dB makes speckle additive</li></ul>
+  </aside>
+  <div class="prose">
+    <div class="formula" data-name="Multiplicative model"><div class="f-head"><span class="t">RESULT</span>Multiplicative model<span class="hint">hover the symbols ↓</span></div><div class="tex">I=\sigma\,n,\quad P_I(I\,|\,\sigma)=\frac{1}{\sigma}e^{-I/\sigma},\quad P_n(n)=e^{-n},\ n\ge0;\qquad S=S_1+iS_2=\sqrt\sigma\,(m_1+im_2),\ \ P(m_1,m_2)=\frac{1}{\pi}e^{-m_1^2-m_2^2}</div><div class="f-note">Deterministic RCS × unit-mean exponential speckle. I and Q speckle components independent, zero mean, variance ½. L looks: n is gamma, unit mean, order L.</div><div class="codebox"><div class="cb-tabs"><button data-lang="m" data-file="" class="on">MATLAB</button><span class="fn"></span><button class="copy">copy</button></div><pre data-lang="m"><code>n = -log(rand(size(sigma)));  I = sigma .* n;</code></pre></div></div>
+    <div class="ex mcq" id="u07-5a" data-mcq="a"><div class="ex-h">QUICK CHECK <span class="lvl">Basic</span></div><div class="ex-q">In a 10log₁₀ display, single-look speckle on a dark region (σ = −20 dB) and on a bright region (σ = 0 dB) has…</div><div class="mcq-opts"><button class="mcq-o" data-k="a"><i>A</i><span>the same standard deviation, 5.6 dB</span></button><button class="mcq-o" data-k="b"><i>B</i><span>a standard deviation 100 times larger on the bright region</span></button><button class="mcq-o" data-k="c"><i>C</i><span>zero variance on the dark region</span></button></div><span class="ex-res"></span><details class="mcq-why"><summary>Why</summary>log(σ n) = log σ + log n: the log-speckle term has fixed variance.</details></div>
+  </div>
+</section>
+
+<section class="lesson" data-title="Texture, the product model and the K-distribution" data-short="Texture & K" data-badge="MATH" data-time="30 min" data-level="Advanced"
+  data-sub="Natural clutter has an RCS that itself fluctuates: gamma RCS × gamma speckle = K-distribution, with one extra order parameter ν.">
+  <div class="stage" data-widget="kdist"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>A wood is not a uniform field: tree crowns and shadows make the RCS fluctuate from cell to cell. Speckle multiplies on top. Model the RCS as gamma with order ν, average over it, and you get the K-distribution.</p></div>
+    <div class="s-key">var[I]/⟨I⟩² = 1/L + 1/ν + 1/(Lν): ν → ∞ gives back pure speckle.</div>
+    <ul class="s-learn"><li>Texture vs structure</li><li>Gamma RCS model, order ν</li><li>K-distributed intensity and amplitude</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">BASIC</span>Texture and structure</h2>
+    <p><b>Texture</b>: wood — extra fluctuation that is not speckle; strong return from a tree crown followed by a shadow; ignoring exact positions gives noise-like texture: RCS fluctuation described by its PDF and ACF. <b>Structure</b>: boundaries of textured areas (fields, woods), discrete objects (trees, hedges, roads, buildings), man-made rules (houses along streets, trees in rows). Discriminating measures: mean intensity (field and wood differ by ×10), contrast (1.003 field vs 1.41 wood, higher in urban areas), spatial scale.</p>
+    <p>Model complexity: 1 parameter (speckle only: exponential, gamma) cannot represent different contrasts; 2 parameters (Weibull, log-normal, K) add a degree of freedom; more parameters fit better but often without physical justification. Verification needs homogeneous test samples and enough independent samples.</p>
+    <div class="formula" data-name="Gamma RCS model"><div class="f-head"><span class="t">DEFINITION</span>Gamma RCS model<span class="hint">hover the symbols ↓</span></div><div class="tex">P(\sigma)=\left(\frac{\nu}{\langle\sigma\rangle}\right)^\nu\frac{\sigma^{\nu-1}}{\Gamma(\nu)}\exp\!\left(-\frac{\nu\sigma}{\langle\sigma\rangle}\right),\qquad \frac{var[\sigma]}{\langle\sigma\rangle^2}=\frac{1}{\nu}</div><div class="f-note">ν order parameter: small ν = strong texture; ν → ∞ = constant RCS. Product model: P(I) = ∫ P(I|σ)P(σ)dσ, valid when the RCS fluctuates on larger spatial scales than speckle (resampled images with little speckle correlation).</div></div>
+    <div class="formula" data-name="K-distributed intensity"><div class="f-head"><span class="t">RESULT</span>K-distributed intensity<span class="hint">hover the symbols ↓</span></div><div class="tex">P(I)=\frac{2}{\Gamma(L)\Gamma(\nu)}\left(\frac{L\nu}{\langle\sigma\rangle}\right)^{\frac{L+\nu}{2}}I^{\frac{L+\nu-2}{2}}K_{\nu-L}\!\left[2\left(\frac{\nu LI}{\langle\sigma\rangle}\right)^{1/2}\right],\qquad \frac{var[I]}{\langle I\rangle^2}=\frac1L+\frac1\nu+\frac1{L\nu}</div><div class="f-note">ν → ∞: gamma PDF of L-look speckle; L → ∞: gamma PDF of the RCS. Moments ⟨Iⁿ⟩ = ⟨σ⟩ⁿ Γ(L+n)Γ(ν+n)/(LⁿΓ(L)νⁿΓ(ν)). Amplitude: K-distributed with heavier tails for small ν.</div><div class="codebox"><div class="cb-tabs"><button data-lang="m" data-file="" class="on">MATLAB</button><span class="fn"></span><button class="copy">copy</button></div><pre data-lang="m"><code>% K intensity by simulation: gamma RCS x gamma speckle
+s = gamrnd(nu, 1/nu, N,1);  n = gamrnd(L, 1/L, N,1);  I = s.*n;</code></pre></div></div>
+    <h2><span class="lv core">CORE</span>Phenomenological interpretation</h2>
+    <p>Field in a pixel E = Σⱼ Aⱼ exp(iφⱼ). <b>Product model</b>: amplitude constant within the cell, a random variable with gamma PDF over the scene, Aⱼ = √σ; central limit theorem → E → √σ(m₁ + im₂). <b>Generalised central limit</b>: N constant → Gaussian speckle; N random (negative binomial: birth, death and migration) → the limit is not Gaussian: non-Gaussian clutter arises from fluctuations in the number of scatterers in a cell.</p>
+    <div class="ex" id="u07-6a" data-ans="2" data-tol="0.01"><div class="ex-h">EXERCISE <span class="lvl">Advanced</span></div><div class="ex-q">Single-look (L = 1) K-distributed clutter with ν = 2: normalised variance var[I]/⟨I⟩²?</div><div class="ex-in"><input placeholder="your answer"> <button class="btn go check">Check</button><span class="ex-res"></span></div><details><summary>Hint</summary>1/L + 1/ν + 1/(Lν).</details><details><summary>Full solution</summary>1 + 0.5 + 0.5 = 2 (pure speckle would give 1): texture doubles the normalised variance.</details></div>
+  </div>
+</section>
+
+      </div>
+      <div class="view v-practice"><h1 style="margin:6px 0 2px">Practice</h1><p class="subtitle">Every exercise and quick check of this unit in one place. Numbers are checked to about 1%; fractions like 1/3 are accepted.</p></div>
+      <div class="view v-code"><h1 style="margin:6px 0 2px">Code Lab</h1><p class="subtitle">Every MATLAB snippet of this unit. Full, tested files are in the <code>code</code> folder next to this page.</p></div>
+      <div class="view v-sheet"><h1 style="margin:6px 0 2px">Cheatsheet</h1><p class="subtitle">All the formulas and definitions of this unit. Hover any symbol for its name, meaning and code.</p></div>
+    </div>
+  </main>
+  <aside class="right learnonly">
+    <div class="rcard">
+      <div class="rtop"><span id="r-step"></span><span class="badge" id="r-badge"></span></div>
+      <h2 id="r-title"></h2>
+      <div id="r-body"></div>
+      <div class="keyidea" id="r-key"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3c.5 4 2 5.5 6 6-4 .5-5.5 2-6 6-.5-4-2-5.5-6-6 4-.5 5.5-2 6-6zM18.5 15.5c.2 1.6.9 2.3 2.5 2.5-1.6.2-2.3.9-2.5 2.5-.2-1.6-.9-2.3-2.5-2.5 1.6-.2 2.3-.9 2.5-2.5z"/></svg><b>KEY IDEA</b><span id="r-key-t"></span></div>
+      <div class="navbtns"><button class="btn back" id="r-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> Back</button><button class="btn next" id="r-next"><span id="r-next-t">Next</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+    </div>
+    <div class="rcard"><div class="rtop">YOU'LL LEARN</div><ul class="learn" id="r-learn"></ul></div>
+  </aside>
+</div>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/katex/auto-render.min.js"></script>
+<script src="../assets/js/course.js"></script>
+<script src="../assets/js/plot.js"></script>
+<script src="../assets/js/symbols-common.js"></script>
+<script src="widgets.js"></script>
+<script src="../assets/js/app.js"></script>
+</body></html>

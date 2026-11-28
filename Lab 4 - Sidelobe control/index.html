@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 4 · Sidelobe control · Radar Imaging Techniques</title>
+<meta name="description" content="SAR image formation, focusing, autofocus, ISAR and SAR statistics, with annotated diagrams, worked numbers and MATLAB labs."><meta property="og:title" content="Lab 4 · Sidelobe control · Radar Imaging Techniques"><meta property="og:description" content="SAR image formation, focusing, autofocus, ISAR and SAR statistics, with annotated diagrams, worked numbers and MATLAB labs.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='7' y='5' width='26' height='30' rx='4' fill='%23cfe3b2' stroke='%231d1b18' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script>try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem("radar-imaging-techniques.theme"))||"light"}catch(e){}</script>
+</head>
+<body data-unit="L4" data-root="../">
+<header class="topbar">
+  <button class="iconbtn burger" data-act="burger" aria-label="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="brand" href="../index.html"><svg viewBox="0 0 40 40"><rect x="7" y="6" width="26" height="30" rx="3" fill="none" stroke="currentColor" stroke-width="2.4"/>
+<path d="M12 6v30" stroke="currentColor" stroke-width="2.2"/><circle cx="23" cy="17" r="5" fill="var(--green)" stroke="currentColor" stroke-width="2"/>
+<path d="M17 27h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="33" cy="7" r="3" fill="var(--c-orange)" stroke="currentColor" stroke-width="1.5"/></svg><span>Radar <mark>Imaging</mark></span></a>
+  <nav class="tabs"><a class="tab on" data-view="learn" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5.5C5 4 8.5 4 12 6c3.5-2 7-2 10-.5V19c-3-1.5-6.5-1.5-10 .5-3.5-2-7-2-10-.5z"/><path d="M12 6v13.5"/></svg><span>Learn</span></a><a class="tab" data-view="practice" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span>Practice</span></a><a class="tab" data-view="code" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M2.5 8.5h19M7 13l-2 2 2 2M11 17h5"/></svg><span>Code Lab</span></a><a class="tab" data-view="sheet" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 17.5h7M17.5 14v7"/></svg><span>Cheatsheet</span></a></nav>
+  <div class="search" data-act="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Search lessons &amp; formulas…</span><kbd>Ctrl K</kbd></div>
+  <div class="topkeys"><span class="stepk"><span class="kbd">←</span><span class="kbd">→</span> step ·</span> hover symbols</div>
+  <button class="iconbtn" data-act="theme" aria-label="dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+  <div class="credit"><div class="av">✦</div><div>open classbook<b>Radar Imaging Techniques</b></div></div>
+</header>
+<div class="layout">
+  <aside class="sidebar"><nav class="tree"></nav><div class="progress"></div></aside>
+  <main class="main">
+    <div class="stepper learnonly"><div class="stepper-h">IN THIS UNIT <small id="stepper-n"></small></div><div class="dots"></div></div>
+    <div class="card">
+      <div class="crumbs"><span>Lab 4 · Sidelobe control</span><span class="sep">/</span><span id="crumb-sub"></span></div>
+      <div class="learnonly">
+        <div class="titlebar"><h1 id="title"></h1>
+          <div class="badges"><span class="badge y" id="b-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> </span><span class="badge g" id="b-level"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="15" width="3.2" height="6" rx="1"/><rect x="8.5" y="11" width="3.2" height="10" rx="1"/><rect x="14" y="7" width="3.2" height="14" rx="1"/><rect x="19.5" y="3" width="2.5" height="18" rx="1" opacity=".35"/></svg> </span><span class="badge p" id="b-steps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg> </span></div>
+        </div>
+        <p class="subtitle" id="subtitle"></p>
+        <section class="lesson" data-title="Lab 4 · Sidelobes of a rectangular pulse" data-short="Rect sidelobes" data-badge="LAB" data-time="20 min" data-level="Beginner"
+  data-sub="The spectrum (and the compressed response) of a rectangular window has a main lobe of width 1/τ at −4 dB and a first sidelobe at −13.26 dB.">
+  <div class="stage" data-widget="masking"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>The same sinc is the SAR point spread function. Its −13 dB sidelobes can mask a weak scatterer next to a strong one: a small boat beside a tanker, a car beside a building.</p></div>
+    <div class="s-key">Rect: SLL = −13.26 dB → weak targets can be masked → sidelobe control needed.</div>
+    <ul class="s-learn"><li>SLL = peak of the highest sidelobe / peak of the main lobe</li><li>Masking of weak scatterers</li><li>Same considerations for the SAR PSF</li></ul>
+  </aside>
+  <div class="prose">
+    <p>Rectangular pulse τ = 1 µs, N = 100, spectrum with zero padding to N₁ = 1000: main-lobe width (−4 dB point) is the reciprocal of the rectangular waveform duration; first sidelobe level −13.26 dB. These considerations apply to the SAR point spread function: weak scatterers can be masked by the sidelobes of strong scatterers ⇒ sidelobe control techniques are necessary.</p>
+    <div class="formula" data-name="Sidelobe level"><div class="f-head"><span class="t">DEFINITION</span>Sidelobe level<span class="hint">hover the symbols ↓</span></div><div class="tex">SLL=\frac{\text{peak of the highest sidelobe}}{\text{peak of the main lobe}}</div><div class="codebox"><div class="cb-tabs"><button data-lang="m" data-file="" class="on">MATLAB</button><span class="fn"></span><button class="copy">copy</button></div><pre data-lang="m"><code>SLL = 20*log10(max(s(k_firstnull:end)));</code></pre></div></div>
+  </div>
+</section>
+
+<section class="lesson" data-title="Lab 4 · Weight windows: Hamming" data-short="Hamming" data-badge="LAB" data-time="25 min" data-level="Intermediate"
+  data-sub="Non-uniform weights w[n] lower the sidelobes (Hamming: −43 dB) but widen the main lobe (≈ +50 %).">
+  <div class="stage" data-widget="windows"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>Tapering the edges of the pulse removes the sharp jump that creates the ripples. The price: the effective length is shorter, so the main lobe is wider and the peak gain lower.</p></div>
+    <div class="s-key">w[n] = 0.54 − 0.46cos(2πn/N): SLL −43 dB, resolution −50 %, efficiency 0.73.</div>
+    <ul class="s-learn"><li>Weighted DFT S_w[k]</li><li>Symmetric weights, non-null at the edges (pedestal)</li><li>Raised cosine, Hann, Hamming, Dolph-Chebyshev, Taylor</li></ul>
+  </aside>
+  <div class="prose">
+    <div class="formula" data-name="Weighted spectrum"><div class="f-head"><span class="t">DEFINITION</span>Weighted spectrum<span class="hint">hover the symbols ↓</span></div><div class="tex">S_w[k]=S_w(f_k)=T_c\sum_{n=1}^{N}s[n]\,\h{w}{w[n]}\,e^{-j2\pi\frac{(k-1)(n-1)}{N}},\qquad w[n]=0.54-0.46\cos\!\left(\frac{2\pi n}{N}\right)</div><div class="f-note">Which tapering function? Symmetric weights yield a higher sidelobe reduction; higher efficiency is guaranteed by weights non-null at the edges (pedestal). Possibilities: raised cosine, Hanning, Hamming, Dolph–Chebyshev, Taylor… directly available in MATLAB.</div><div class="codebox"><div class="cb-tabs"><button data-lang="m" data-file="" class="on">MATLAB</button><span class="fn"></span><button class="copy">copy</button></div><pre data-lang="m"><code>peso = hamming(N).';  c_pesato = c.*peso;  C1 = fftshift(fft([c_pesato zeros(1,N1-N)]));</code></pre></div></div>
+    <p><b>Observation 1</b>: sidelobe control achieved at the expense of the main-lobe width: reduced sidelobes but degradation of resolution (Hamming: decrease of resolution of about 50 %). <b>Observation 2</b>: sidelobe control achieved at the expense of a decrease in signal gain: lower sidelobes but loss in sensitivity.</p>
+  </div>
+</section>
+
+<section class="lesson" data-title="Lab 4 · Efficiency and SLL control in SAR images" data-short="Efficiency" data-badge="LAB" data-time="15 min" data-level="Intermediate"
+  data-sub="Coherent gain with weights: SNR gain (Σwₙ)²/Σwₙ² instead of N; efficiency η = 0.73 for Hamming.">
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>Weights also change how signal and noise add up. The signal adds coherently with the weights, the noise incoherently: the ratio of the two gains measures what the window costs in SNR.</p></div>
+    <div class="s-key">η = (Σwₙ)² / (NΣwₙ²); Hamming η ≈ 0.73 (−1.34 dB).</div>
+    <ul class="s-learn"><li>Signal and noise gains</li><li>Efficiency η</li><li>Weighting in range and cross-range, on the effective band</li></ul>
+  </aside>
+  <div class="prose">
+    <div class="formula" data-name="Efficiency of a window"><div class="f-head"><span class="t">RESULT</span>Efficiency of a window<span class="hint">hover the symbols ↓</span></div><div class="tex">\eta=\frac{\left(\sum_{n=1}^{N}w_n\right)^2}{N\sum_{n=1}^{N}w_n^2}</div><div class="f-note">Uniform weights: signal power gain N², noise power gain N → SNR gain N. Non-uniform: signal (Σwₙ)², noise Σwₙ² → SNR gain (Σwₙ)²/Σwₙ². Hamming efficiency ≈ 0.73.</div><div class="codebox"><div class="cb-tabs"><button data-lang="m" data-file="" class="on">MATLAB</button><span class="fn"></span><button class="copy">copy</button></div><pre data-lang="m"><code>eta = sum(peso)^2/(N*sum(peso.^2));   % 0.728</code></pre></div></div>
+    <ul><li>Weighting can be applied sequentially in both the range and cross-range directions.</li><li>With oversampled images (pixel spacing a fraction of the resolution cell), weighting must be applied to the effective portion of the spectrum.</li><li>To control sidelobes without sacrificing resolution, non-linear techniques such as apodization can be considered.</li></ul>
+    <div class="codebox"><div class="cb-tabs"><button data-lang="m" data-file="ex4_sidelobe.m" class="on">MATLAB</button><span class="fn">ex4_sidelobe.m</span><button class="copy">copy</button></div><pre data-lang="m"><code>%% Lab 4 - Sidelobe level control with weight windows (EX4 slides)
+clear all; close all; clc
+tau = 1e-6; N = 100; Tc = tau/N; Fc = 1/Tc;
+t = (0:N-1)*Tc;
+c = ones(1,N);                                % rectangular pulse
+n = 0:N-1;
+peso = 0.54 - 0.46*cos(2*pi*n/(N-1));         % Hamming weights (same as hamming(N)')
+c_pesato = c.*peso;
+
+N1 = 1000;                                    % zero padding to see the spectrum shape
+C1 = fftshift(fft([c zeros(1,N1-N)]));
+C2 = fftshift(fft([c_pesato zeros(1,N1-N)]));
+f  = (-N1/2:N1/2-1)*Fc/N1;
+
+figure
+plot(f*1e-6, 20*log10(abs(C1)/max(abs(C1))), 'b'); hold on
+plot(f*1e-6, 20*log10(abs(C2)/max(abs(C2))), 'k')
+legend('rectangular','Hamming'); xlabel('frequency (MHz)'); ylabel('dB'); axis([-6 6 -60 0]); grid on
+
+% peak sidelobe level: highest local maximum outside the main lobe
+for q = 1:2
+  if q == 1, s = abs(C1)/max(abs(C1)); else, s = abs(C2)/max(abs(C2)); end
+  k0 = N1/2+1;  k = k0;  while s(k+1) &lt; s(k), k = k+1; end   % first null
+  fprintf('SLL = %.2f dB\n', 20*log10(max(s(k:end))))
+end
+eta = sum(peso)^2/(N*sum(peso.^2));
+fprintf('Hamming efficiency (SNR loss) eta = %.3f\n', eta)</code></pre></div>
+    <table><tr><th>printed (Octave run)</th><th>value</th></tr><tr><td>SLL rectangular</td><td>−13.30 dB (theory −13.26)</td></tr><tr><td>SLL Hamming</td><td>−42.60 dB (≈ −43)</td></tr><tr><td>efficiency η</td><td>0.728</td></tr></table>
+    <div class="ex" id="L4-3a" data-ans="-1.38" data-tol="0.03"><div class="ex-h">EXERCISE <span class="lvl">Basic</span></div><div class="ex-q">Hamming efficiency η = 0.728 expressed as SNR loss in dB?</div><div class="ex-in"><input placeholder="your answer"> <button class="btn go check">Check</button><span class="ex-res"></span></div><details><summary>Hint</summary>10log₁₀η.</details><details><summary>Full solution</summary>10 log₁₀ 0.728 = −1.38 dB.</details></div>
+  </div>
+</section>
+
+      </div>
+      <div class="view v-practice"><h1 style="margin:6px 0 2px">Practice</h1><p class="subtitle">Every exercise and quick check of this unit in one place. Numbers are checked to about 1%; fractions like 1/3 are accepted.</p></div>
+      <div class="view v-code"><h1 style="margin:6px 0 2px">Code Lab</h1><p class="subtitle">Every MATLAB snippet of this unit. Full, tested files are in the <code>code</code> folder next to this page.</p></div>
+      <div class="view v-sheet"><h1 style="margin:6px 0 2px">Cheatsheet</h1><p class="subtitle">All the formulas and definitions of this unit. Hover any symbol for its name, meaning and code.</p></div>
+    </div>
+  </main>
+  <aside class="right learnonly">
+    <div class="rcard">
+      <div class="rtop"><span id="r-step"></span><span class="badge" id="r-badge"></span></div>
+      <h2 id="r-title"></h2>
+      <div id="r-body"></div>
+      <div class="keyidea" id="r-key"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3c.5 4 2 5.5 6 6-4 .5-5.5 2-6 6-.5-4-2-5.5-6-6 4-.5 5.5-2 6-6zM18.5 15.5c.2 1.6.9 2.3 2.5 2.5-1.6.2-2.3.9-2.5 2.5-.2-1.6-.9-2.3-2.5-2.5 1.6-.2 2.3-.9 2.5-2.5z"/></svg><b>KEY IDEA</b><span id="r-key-t"></span></div>
+      <div class="navbtns"><button class="btn back" id="r-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> Back</button><button class="btn next" id="r-next"><span id="r-next-t">Next</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+    </div>
+    <div class="rcard"><div class="rtop">YOU'LL LEARN</div><ul class="learn" id="r-learn"></ul></div>
+  </aside>
+</div>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/katex/auto-render.min.js"></script>
+<script src="../assets/js/course.js"></script>
+<script src="../assets/js/plot.js"></script>
+<script src="../assets/js/symbols-common.js"></script>
+<script src="widgets.js"></script>
+<script src="../assets/js/app.js"></script>
+</body></html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 1 · Chirp waveform · Radar Imaging Techniques</title>
+<meta name="description" content="SAR image formation, focusing, autofocus, ISAR and SAR statistics, with annotated diagrams, worked numbers and MATLAB labs."><meta property="og:title" content="Lab 1 · Chirp waveform · Radar Imaging Techniques"><meta property="og:description" content="SAR image formation, focusing, autofocus, ISAR and SAR statistics, with annotated diagrams, worked numbers and MATLAB labs.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='7' y='5' width='26' height='30' rx='4' fill='%23cfe3b2' stroke='%231d1b18' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script>try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem("radar-imaging-techniques.theme"))||"light"}catch(e){}</script>
+</head>
+<body data-unit="L1" data-root="../">
+<header class="topbar">
+  <button class="iconbtn burger" data-act="burger" aria-label="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="brand" href="../index.html"><svg viewBox="0 0 40 40"><rect x="7" y="6" width="26" height="30" rx="3" fill="none" stroke="currentColor" stroke-width="2.4"/>
+<path d="M12 6v30" stroke="currentColor" stroke-width="2.2"/><circle cx="23" cy="17" r="5" fill="var(--green)" stroke="currentColor" stroke-width="2"/>
+<path d="M17 27h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="33" cy="7" r="3" fill="var(--c-orange)" stroke="currentColor" stroke-width="1.5"/></svg><span>Radar <mark>Imaging</mark></span></a>
+  <nav class="tabs"><a class="tab on" data-view="learn" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5.5C5 4 8.5 4 12 6c3.5-2 7-2 10-.5V19c-3-1.5-6.5-1.5-10 .5-3.5-2-7-2-10-.5z"/><path d="M12 6v13.5"/></svg><span>Learn</span></a><a class="tab" data-view="practice" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span>Practice</span></a><a class="tab" data-view="code" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M2.5 8.5h19M7 13l-2 2 2 2M11 17h5"/></svg><span>Code Lab</span></a><a class="tab" data-view="sheet" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 17.5h7M17.5 14v7"/></svg><span>Cheatsheet</span></a></nav>
+  <div class="search" data-act="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Search lessons &amp; formulas…</span><kbd>Ctrl K</kbd></div>
+  <div class="topkeys"><span class="stepk"><span class="kbd">←</span><span class="kbd">→</span> step ·</span> hover symbols</div>
+  <button class="iconbtn" data-act="theme" aria-label="dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+  <div class="credit"><div class="av">✦</div><div>open classbook<b>Radar Imaging Techniques</b></div></div>
+</header>
+<div class="layout">
+  <aside class="sidebar"><nav class="tree"></nav><div class="progress"></div></aside>
+  <main class="main">
+    <div class="stepper learnonly"><div class="stepper-h">IN THIS UNIT <small id="stepper-n"></small></div><div class="dots"></div></div>
+    <div class="card">
+      <div class="crumbs"><span>Lab 1 · Chirp waveform</span><span class="sep">/</span><span id="crumb-sub"></span></div>
+      <div class="learnonly">
+        <div class="titlebar"><h1 id="title"></h1>
+          <div class="badges"><span class="badge y" id="b-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> </span><span class="badge g" id="b-level"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="15" width="3.2" height="6" rx="1"/><rect x="8.5" y="11" width="3.2" height="10" rx="1"/><rect x="14" y="7" width="3.2" height="14" rx="1"/><rect x="19.5" y="3" width="2.5" height="18" rx="1" opacity=".35"/></svg> </span><span class="badge p" id="b-steps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg> </span></div>
+        </div>
+        <p class="subtitle" id="subtitle"></p>
+        <section class="lesson" data-title="Lab 1 · The chirp in the time domain" data-short="Chirp in time" data-badge="LAB" data-time="25 min" data-level="Beginner"
+  data-sub="Generate c(n) = exp(jπμt²) with B = 100 MHz, τ = 1 µs and check amplitude, phase and instantaneous frequency against theory.">
+  <div class="stage" data-widget="chirpTime"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>The chirp is the workhorse of SAR: long enough to carry energy, wide enough in frequency to resolve 1.5 m. In MATLAB it is one line; the lab checks that the line does what the theory says.</p></div>
+    <div class="s-key">c(t) = exp[j2π(f_p t + μt²/2)] rect_τ(t), μ = B/τ; instantaneous frequency f_p + μt.</div>
+    <ul class="s-learn"><li>Baseband chirp in vector form</li><li>Why unwrap the phase</li><li>Sampling Fc = N/τ above B</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">BASIC</span>Model</h2>
+    <div class="formula" data-name="Chirp (linear FM) signal"><div class="f-head"><span class="t">DEFINITION</span>Chirp (linear FM) signal<span class="hint">hover the symbols ↓</span></div><div class="tex">c(t)=e^{j2\pi\left(f_pt+\mu\frac{t^2}{2}\right)}\text{rect}_\tau(t),\qquad \h{mu}{\mu}=\frac{\h{B}{B}}{\h{tau}{\tau}},\qquad f_{ist}(t)=f_p+\mu t</div><div class="f-note">Simulated (baseband): c(n) = e^{jπμ[t(n)]²}, t(n) = (n−1)T_c − τ/2, n = 1…N, −τ/2 ≤ t(n) &lt; τ/2. B = 100 MHz, τ = 1 µs, N = 128 → f_c = N/τ = 128 MHz &gt; B (Nyquist for a complex signal).</div><div class="codebox"><div class="cb-tabs"><button data-lang="m" data-file="" class="on">MATLAB</button><span class="fn"></span><button class="copy">copy</button></div><pre data-lang="m"><code>t = ((1:N)-1)*T_c - tau/2;  c = exp(1j*pi*mi*t.^2);</code></pre></div></div>
+    <h2><span class="lv core">CORE</span>Checks</h2>
+    <ul><li><b>Amplitude</b>: |c| = 1 for all samples.</li><li><b>Phase</b>: angle(c) is wrapped in [−π, π]: use unwrap, then align the constant D_F = Fase_c(N/2) − Fase_cu(N/2) (2kπ ambiguity).</li><li><b>Instantaneous frequency</b>: from −B/2 to +B/2 linearly (baseband).</li></ul>
+    <div class="ex" id="L1-1a" data-ans="1e14" data-tol="1e11"><div class="ex-h">EXERCISE <span class="lvl">Basic</span></div><div class="ex-q">Chirp rate μ in Hz/s for B = 100 MHz and τ = 1 µs?</div><div class="ex-in"><input placeholder="your answer"> <button class="btn go check">Check</button><span class="ex-res"></span></div><details><summary>Hint</summary>B/τ.</details><details><summary>Full solution</summary>10⁸/10⁻⁶ = 10¹⁴ Hz/s.</details></div>
+    <div class="ex" id="L1-1b" data-ans="78.54" data-tol="0.05"><div class="ex-h">EXERCISE <span class="lvl">Intermediate</span></div><div class="ex-q">Phase πμt² at the edge t = τ/2, in radians?</div><div class="ex-in"><input placeholder="your answer"> <button class="btn go check">Check</button><span class="ex-res"></span></div><details><summary>Hint</summary>πμ(τ/2)² = πBτ/4.</details><details><summary>Full solution</summary>π·10¹⁴·(0.5·10⁻⁶)² = π·10¹⁴·2.5·10⁻¹³ = 25π = 78.54 rad.</details></div>
+  </div>
+</section>
+
+<section class="lesson" data-title="Lab 1 · Spectrum of the chirp and sampling" data-short="Spectrum" data-badge="LAB" data-time="25 min" data-level="Intermediate"
+  data-sub="The spectrum of a chirp is (almost) rectangular over B and is still a chirp in frequency; the DFT samples it at f_k = (k−1)/(NT_c).">
+  <div class="stage" data-widget="chirpSpec"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>Each instant of the chirp holds one frequency, so the spectrum is flat over B. Its edges ripple (Fresnel integrals), less and less as the time-bandwidth product Bτ grows.</p></div>
+    <div class="s-key">|C(f)| ≈ (1/√μ) rect_B(f), phase −πf²/μ + π/4 for Bτ ≫ 1.</div>
+    <ul class="s-learn"><li>Fresnel integrals</li><li>DFT frequency axis and fftshift</li><li>Effect of Bτ on the ripples</li></ul>
+  </aside>
+  <div class="prose">
+    <div class="formula" data-name="Chirp spectrum"><div class="f-head"><span class="t">RESULT</span>Chirp spectrum<span class="hint">hover the symbols ↓</span></div><div class="tex">C(f)=\frac{1}{\sqrt{2\mu}}e^{-j\pi f^2/\mu}\{C(X_1)+C(X_2)+j[S(X_1)+S(X_2)]\},\quad X_{1,2}=\sqrt{2\mu}\left(\frac\tau2\pm\frac f\mu\right)</div><div class="f-note">C(·), S(·) Fresnel cosine and sine integrals. For Bτ ≫ 1 and |f| &lt; B/2: X₁, X₂ ≫ 1, C, S → 0.5 → C(f) ≈ (1/√μ)e^{−j(πf²/μ − π/4)}: it is still a chirp in the frequency domain.</div></div>
+    <p>Discrete time: C(f) ≈ T_c Σₙ c[n] e^{−j2πf(n−1)T_c}e^{jπfτ}, evaluated with the DFT at f_k = (k−1)/(NT_c), k = 1…N; fftshift puts f = 0 in the middle and the axis becomes −F_c/2 … F_c/2 − F_c/N.</p>
+    <div class="codebox"><div class="cb-tabs"><button data-lang="m" data-file="ex1_chirp.m" class="on">MATLAB</button><span class="fn">ex1_chirp.m</span><button class="copy">copy</button></div><pre data-lang="m"><code>%% Lab 1 - Chirp waveform (EX1 slides)
+clear all; close all; clc
+B   = 100e6;            % bandwidth [Hz]
+tau = 1e-6;             % duration [s]
+mi  = B/tau;            % chirp rate [Hz/s]
+N   = 128;              % samples (power of 2), Fc = N/tau = 128 MHz &gt; B
+T_c = tau/N;  f_c = 1/T_c;
+t   = ((1:N)-1)*T_c - tau/2;          % time axis  -tau/2 &lt;= t &lt; tau/2
+
+c = exp(1j*pi*mi*t.^2);               % simulated chirp (baseband)
+Modulo_c = ones(1,N);                 % theoretical amplitude
+Fase_c   = pi*mi*t.^2;                % theoretical phase
+
+figure
+plot(t*1e6, abs(c), '.'); hold on; plot(t*1e6, Modulo_c, 'r')
+axis([-tau*1e6/2 tau*1e6/2 0 2]); legend('simulated','theory'); xlabel('time (\mus)'); title('amplitude')
+
+Fase_cu = unwrap(angle(c));           % unwrap: angle() is in [-pi, pi]
+D_F = Fase_c(N/2) - Fase_cu(N/2);     % align the constant 2k*pi
+figure
+plot(t*1e6, Fase_cu + D_F, '.'); hold on; plot(t*1e6, Fase_c, 'r')
+legend('simulated','theory'); xlabel('time (\mus)'); title('phase [rad]')
+
+f_ist = diff(Fase_cu)/(2*pi*T_c);     % instantaneous frequency
+figure
+plot(t(1:end-1)*1e6, f_ist/1e6, '.'); hold on; plot(t*1e6, mi*t/1e6, 'r')
+xlabel('time (\mus)'); ylabel('MHz'); title('instantaneous frequency = \mu t')
+
+% spectrum: DFT samples at f_k = (k-1)/(N T_c), zero padding to see the shape
+N1 = 8*N;
+C  = fftshift(fft(c, N1));
+f  = (-N1/2:N1/2-1)*f_c/N1;
+figure
+plot(f/1e6, abs(C)*T_c/sqrt(1/mi), 'b'); hold on
+plot([-B/2 -B/2 B/2 B/2]/1e6, [0 1 1 0], 'r--')
+xlabel('frequency (MHz)'); ylabel('|C(f)| \cdot \surd\mu'); title('spectrum: almost rect_B(f), Fresnel ripples')
+fprintf('time-bandwidth product B*tau = %g\n', B*tau)</code></pre></div>
+    <div class="ex mcq" id="L1-2a" data-mcq="a"><div class="ex-h">QUICK CHECK <span class="lvl">Basic</span></div><div class="ex-q">With Bτ = 100 the ripples at the band edges are small; with Bτ = 10 they are…</div><div class="mcq-opts"><button class="mcq-o" data-k="a"><i>A</i><span>larger: the spectrum departs from a rectangle</span></button><button class="mcq-o" data-k="b"><i>B</i><span>smaller</span></button><button class="mcq-o" data-k="c"><i>C</i><span>the same</span></button></div><span class="ex-res"></span><details class="mcq-why"><summary>Why</summary>The Fresnel arguments X₁, X₂ scale with √(Bτ): small Bτ keeps them near the transition region.</details></div>
+  </div>
+</section>
+
+<section class="lesson" data-title="Lab 1 · Results" data-short="Results" data-badge="LAB" data-time="10 min" data-level="Beginner"
+  data-sub="What the script prints and what each figure must show.">
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>Before moving on to compression, make sure the chirp is right: the compressed pulse will only be as good as this signal.</p></div>
+    <div class="s-key">Simulated = theoretical for amplitude, phase and instantaneous frequency.</div>
+    <ul class="s-learn"><li>Expected numbers</li><li>Common mistakes</li></ul>
+  </aside>
+  <div class="prose">
+    <table><tr><th>check</th><th>expected</th></tr><tr><td>|c(n)|</td><td>1 for every sample</td></tr>
+      <tr><td>phase after unwrap + D_F</td><td>on the parabola πμt², max 25π = 78.5 rad at ±τ/2</td></tr>
+      <tr><td>instantaneous frequency</td><td>line from −50 to +50 MHz</td></tr><tr><td>|C(f)|·√μ</td><td>≈ 1 inside ±50 MHz, Fresnel ripples at the edges</td></tr>
+      <tr><td>printed</td><td>time-bandwidth product B*tau = 100</td></tr></table>
+    <div class="warn">Common mistakes: forgetting unwrap (sawtooth phase); a time axis from 0 to τ instead of −τ/2 to τ/2 (the chirp is then not centred in frequency); N too small (Fc &lt; B → aliasing).</div>
+    <a class="xlink lab" href="../Lab 2 - Chirp compression/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/></svg><span><small>THE LABORATORY · OPEN THE LAB PAGE</small>Next: compress the chirp (Lab 2)</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+</section>
+
+      </div>
+      <div class="view v-practice"><h1 style="margin:6px 0 2px">Practice</h1><p class="subtitle">Every exercise and quick check of this unit in one place. Numbers are checked to about 1%; fractions like 1/3 are accepted.</p></div>
+      <div class="view v-code"><h1 style="margin:6px 0 2px">Code Lab</h1><p class="subtitle">Every MATLAB snippet of this unit. Full, tested files are in the <code>code</code> folder next to this page.</p></div>
+      <div class="view v-sheet"><h1 style="margin:6px 0 2px">Cheatsheet</h1><p class="subtitle">All the formulas and definitions of this unit. Hover any symbol for its name, meaning and code.</p></div>
+    </div>
+  </main>
+  <aside class="right learnonly">
+    <div class="rcard">
+      <div class="rtop"><span id="r-step"></span><span class="badge" id="r-badge"></span></div>
+      <h2 id="r-title"></h2>
+      <div id="r-body"></div>
+      <div class="keyidea" id="r-key"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3c.5 4 2 5.5 6 6-4 .5-5.5 2-6 6-.5-4-2-5.5-6-6 4-.5 5.5-2 6-6zM18.5 15.5c.2 1.6.9 2.3 2.5 2.5-1.6.2-2.3.9-2.5 2.5-.2-1.6-.9-2.3-2.5-2.5 1.6-.2 2.3-.9 2.5-2.5z"/></svg><b>KEY IDEA</b><span id="r-key-t"></span></div>
+      <div class="navbtns"><button class="btn back" id="r-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> Back</button><button class="btn next" id="r-next"><span id="r-next-t">Next</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+    </div>
+    <div class="rcard"><div class="rtop">YOU'LL LEARN</div><ul class="learn" id="r-learn"></ul></div>
+  </aside>
+</div>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/katex/auto-render.min.js"></script>
+<script src="../assets/js/course.js"></script>
+<script src="../assets/js/plot.js"></script>
+<script src="../assets/js/symbols-common.js"></script>
+<script src="widgets.js"></script>
+<script src="../assets/js/app.js"></script>
+</body></html>

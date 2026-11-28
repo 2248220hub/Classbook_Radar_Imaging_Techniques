@@ -1,0 +1,171 @@
+<section class="lesson" data-title="System sensitivity: SNR of a point and of an extended target, NESZ" data-short="Sensitivity" data-badge="MATH" data-time="25 min" data-level="Intermediate"
+  data-sub="The SAR radar equation in dB, the gain of pulse compression Bτ, and why extended targets are measured with σ⁰ and NESZ.">
+  <div class="stage" data-widget="budget"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>A system designer starts from the product: resolution, swath, sensitivity. Sensitivity is a power budget — what comes back from 800 km against the thermal noise of the receiver. Pulse compression is what saves it.</p></div>
+    <div class="s-key">(S/N)ᵣ = PₜG²λ²σ/((4π)³R⁴kT₀BₙFL) · Bτ</div>
+    <ul class="s-learn"><li>Every term of the radar equation in dB</li><li>Compression gain Bτ = 3413 → 35.3 dB</li><li>Extended target: σ = σ⁰ × resolution cell; NESZ</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">BASIC</span>From requirements to design</h2>
+    <p>Requirements on the output product: resolution, swath dimension, sensitivity… Operation modes: stripmap, spotlight, ScanSAR, enhanced spotlight (hybrid strip–spot)…</p>
+    <x-f name="SAR radar equation (after range compression)" tag="RESULT">
+      \left(\frac{S}{N}\right)_r=\frac{P_t\,G^2\,\h{lambda}{\lambda}^2\,\h{sigma}{\sigma}}{(4\pi)^3\,\h{R}{R}^4\,\h{k}{k}T_0B_nF\,L_{atm}}\,(\h{B}{B}\h{tau}{\tau})
+      <note>Pₜ peak power, G = 4πAₑ/λ² antenna gain, σ target RCS, kT₀BₙF noise power, L_atm atmospheric losses, Bτ compression ratio of the transmitted chirp.</note>
+      <m>SNR = Pt*G^2*lambda^2*sigma*B*Tp/((4*pi)^3*R^4*k*T0*Bn*F*L);</m>
+    </x-f>
+    <x-f name="Extended target RCS" tag="RESULT">
+      \sigma=\h{sigma0}{\sigma^0}A_{patch}=\sigma^0\,\frac{c}{2B_r\sin\theta}\,\frac{\lambda R}{L}
+      <note>σ⁰ surface reflectivity × (range resolution on the ground) × (azimuth field of view λR/L of the real antenna, before azimuth compression).</note>
+    </x-f>
+    <h2><span class="lv core">CORE</span>Worked example (slide values)</h2>
+    <table><tr><th>term</th><th>value</th><th>dB</th></tr>
+      <tr><td>peak power Pₜ</td><td>5 kW</td><td>+36.99</td></tr><tr><td>antenna gain G² (G = 45 dB)</td><td></td><td>+90.00</td></tr>
+      <tr><td>λ² (f = 9.6 GHz, λ = 3.12 cm)</td><td></td><td>−30.11</td></tr><tr><td>compression gain Bτ (85.33 MHz × 40 µs)</td><td>3413</td><td>+35.33</td></tr>
+      <tr><td>(4π)³</td><td>1984.4</td><td>−32.98</td></tr><tr><td>R⁴ (R = 800 km)</td><td></td><td>−236.12</td></tr>
+      <tr><td>atmospheric losses</td><td></td><td>−0.22</td></tr><tr><td>noise kT₀BₙF (290 K, 6 dB)</td><td>1.36·10⁻¹² W</td><td>+118.67</td></tr>
+      <tr><td><b>point target σ = 100 m²</b></td><td></td><td>+20 → <b>SNR = 1.55 dB</b></td></tr>
+      <tr><td><b>extended σ⁰ = −13 dB</b>, cell 2.7 m × 4461.2 m</td><td>σ = 603.7 m²</td><td>+27.81 → <b>SNR = 9.36 dB</b></td></tr></table>
+    <p><b>Noise-Equivalent Sigma Zero (NESZ)</b>: the value of σ⁰ that gives SNR = 1 (0 dB). It measures the sensitivity of the system to areas of low radar backscatter.</p>
+    <x-ex id="u03-1a" ans="35.33" tol="0.02" lvl="Basic">Compression gain in dB for B = 85.33 MHz and τ = 40 µs?
+      <hint>10 log₁₀(Bτ).</hint><sol>Bτ = 3413.2 → 35.33 dB.</sol></x-ex>
+    <x-ex id="u03-1b" ans="-22.36" tol="0.05" lvl="Intermediate">In the example the extended target with σ⁰ = −13 dB gives SNR = 9.36 dB. What is the NESZ in dB?
+      <hint>SNR is proportional to σ⁰: lower σ⁰ until SNR = 0 dB.</hint><sol>NESZ = −13 − 9.36 = −22.36 dB.</sol></x-ex>
+  </div>
+</section>
+
+<section class="lesson" data-title="Stripmap PRF design: the Doppler (azimuth) constraint" data-short="PRF: Doppler" data-badge="CONCEPT" data-time="15 min" data-level="Intermediate"
+  data-sub="The PRF samples the azimuth signal: it must be larger than the Doppler bandwidth 2Vₐ/dₐ.">
+  <div class="stage" data-widget="prfdop"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>In stripmap the real antenna points at a fixed elevation angle. Every point traces the same Doppler history, a line of slope β/π from +B_d/2 to −B_d/2: the PRF must sample that band without folding.</p></div>
+    <div class="s-key">PRF ≥ B_d = 2Vₐ/dₐ (no azimuth ambiguity).</div>
+    <ul class="s-learn"><li>Time–frequency picture of stripmap</li><li>Lower bound of the PRF</li><li>What happens below it</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">BASIC</span>Doppler ambiguity</h2>
+    <p>Each point target at x produces a Doppler line in the (time, frequency) plane, from +β D_s/(2π) to −β D_s/(2π): all the lines share the same frequency span B_d,AZ = 2Vₐ/dₐ, shifted in time. The azimuth signal is sampled once per pulse, so</p>
+    <x-f name="Doppler constraint" tag="RESULT">
+      \h{PRF}{PRF}\ \ge\ \h{Bd}{B_{d,AZ}}=\frac{2\h{V}{V_a}}{\h{da}{d_a}}
+      <note>In practice PRF = 1.1–1.3 B_d to keep the azimuth ambiguity ratio low. Lab 6 airborne: B_d = 120 Hz, PRF = 1000 Hz.</note>
+      <m>PRFmin = 2*Va/da;</m>
+    </x-f>
+    <x-ex id="u03-2a" ans="1500" tol="1" lvl="Basic">Vₐ = 7500 m/s, dₐ = 10 m. Minimum PRF in Hz?
+      <hint>2Vₐ/dₐ.</hint><sol>2·7500/10 = 1500 Hz (ERS-1 uses 1680 Hz).</sol></x-ex>
+  </div>
+</section>
+
+<section class="lesson" data-title="Range ambiguity and altitude line echo: the timing (diamond) diagram" data-short="PRF: range & ALE" data-badge="MATH" data-time="25 min" data-level="Advanced"
+  data-sub="The echo of the whole swath must fit between two transmitted pulses, and must avoid the strong nadir echo.">
+  <div class="stage" data-widget="diamond"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>While the radar transmits it cannot listen, and the echoes from the swath arrive several pulses later. The PRF must place the whole echo window between transmissions, and keep the bright altitude-line echo (nadir) out of it.</p></div>
+    <div class="s-key">M/PRF + τ + g₁ ≤ T_min and T_max ≤ (M+1)/PRF − τ − g₂.</div>
+    <ul class="s-learn"><li>Ambiguity order M</li><li>The two ALE strategies</li><li>Reading the allowed-PRF diagram</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">BASIC</span>Range ambiguity</h2>
+    <p>T_min and T_max are the echo delays from near and far range. With τ the pulse length and g₁, g₂ guard margins:</p>
+    <x-f name="Range-ambiguity constraint" tag="RESULT">
+      T_{min}\ \ge\ \frac{M}{PRF}+\tau+g_1,\qquad T_{max}\ \le\ \frac{M+1}{PRF}-\tau-g_2,\qquad M=\left\lfloor T_{min}\,PRF\right\rfloor
+      <note>Simple form: 1/PRF &gt; 2S_R/c, i.e. 1/PRF ≥ 2(R_F − R_N)/c = (2S_gR sinθ)/c. Example of the slides: H = 619 km, τ = 40 µs, g₁ = 0, g₂ = 6 µs.</note>
+      <m>M = floor(Tmin*PRF); ok = Tmin >= M/PRF+tau+g1 && Tmax <= (M+1)/PRF-tau-g2;</m>
+    </x-f>
+    <h2><span class="lv core">CORE</span>Altitude line echo (ALE)</h2>
+    <p>The nadir echo arrives at T_ALE = 2H/c (+ k/PRF) and is strong (specular). <b>1st strategy</b>: choose the PRF so that the ALE falls before or after the useful signal (case a: 2H/c + (M − M_ALE)/PRF + τ + g₁ &lt; T_min; case b: after T_max). <b>2nd strategy</b> (COSMO-SkyMed): K/PRF = 2H/c, i.e. PRF = Kc/(2H): the ALE is received while a new pulse is transmitted — simplified implementation and automatic removal.</p>
+    <p>The allowed PRFs versus ground range form the white “diamonds” of the diagram; the Doppler constraint imposes PRFs higher than B_d,AZ, so only the upper part is used.</p>
+    <x-ex id="u03-3a" ans="4.128" tol="0.01" lvl="Intermediate">H = 619 km. Nadir echo delay 2H/c in ms?
+      <hint>2·619000/3·10⁸.</hint><sol>4.127 ms (= 4.1267 ms).</sol></x-ex>
+  </div>
+</section>
+
+<section class="lesson" data-title="Fundamental limitation of SAR: antenna area" data-short="Antenna limit" data-badge="MATH" data-time="15 min" data-level="Intermediate"
+  data-sub="Range and azimuth ambiguities together give a lower bound on the antenna area dₐdₑ.">
+  <div class="stage" data-widget="antlimit"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>A small antenna gives fine azimuth resolution but needs a high PRF; a high PRF leaves little time for the swath. The two requirements meet in one inequality: the antenna cannot be too small.</p></div>
+    <div class="s-key">dₐdₑ &gt; 4VₐλR tanα₀ / c</div>
+    <ul class="s-learn"><li>Deriving the bound in two lines</li><li>Resolution vs swath trade-off</li><li>Check ERS-1</li></ul>
+  </aside>
+  <div class="prose">
+    <x-steps title="Two constraints, one inequality" delay="2">
+      <step>Avoidance of range ambiguities: 1/PRF &gt; 2S_R/c with S_R = (λ/dₑ)R tanα₀ (slant swath).</step>
+      <step>Avoidance of azimuth ambiguities: PRF &gt; 2Vₐ/dₐ.</step>
+      <step>Together: 2Vₐ/dₐ &lt; PRF &lt; c/(2S_R) = (c/2)·dₑ/(λR tanα₀).</step>
+      <step><b>dₐdₑ &gt; 4VₐλR tanα₀/c</b>; and also S_R/(dₐ/2) &lt; c/(2Vₐ): swath and resolution cannot both be improved.</step>
+    </x-steps>
+    <x-f name="Minimum antenna area" tag="RESULT">
+      \h{da}{d_a}\,\h{de}{d_e}\ >\ \frac{4\h{V}{V_a}\h{lambda}{\lambda}\h{R}{R}\tan\alpha_0}{\h{c}{c}}
+      <note>ERS-1 (Vₐ ≈ 7.5 km/s assumed, λ = 5.67 cm, R_N = 826 km, α₀ = 20.22°): bound 1.73 m²; the real antenna is 10 m × 1 m = 10 m².</note>
+      <m>Amin = 4*Va*lambda*R*tan(a0)/c;</m>
+    </x-f>
+    <x-ex id="u03-4a" ans="1.73" tol="0.02" lvl="Intermediate">Compute the bound for Vₐ = 7500 m/s, λ = 0.0567 m, R = 826 km, α₀ = 20.22°.
+      <hint>4VₐλR tanα₀/c.</hint><sol>4·7500·0.0567·826000·0.3683/3·10⁸ = 1.73 m².</sol></x-ex>
+  </div>
+</section>
+
+<section class="lesson" data-title="Spotlight mode: steering the beam for finer azimuth resolution" data-short="Spotlight" data-badge="CONCEPT" data-time="25 min" data-level="Intermediate"
+  data-sub="The antenna is steered to the scene centre: the angular aperture Δθ, not dₐ, now sets the resolution, at the cost of a small scene.">
+  <div class="stage" data-widget="spot"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>In stripmap the limit is in the frequency domain (the beam). In spotlight the beam is steered to keep the scene lit for longer: the limit moves to the time domain, the acquisition time.</p></div>
+    <div class="s-key">δₐ = Vₐ/B_spot = λ/(2Δθ cosθ₀): longer illumination, finer resolution, smaller scene.</div>
+    <ul class="s-learn"><li>Angles θ_start, θ_end, squint, aperture</li><li>B_spot and resolution</li><li>IFOV bandwidth and spectral extension</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">BASIC</span>Geometry</h2>
+    <p>t_a,start and t_a,end: start and end of recording; θ_start, θ_end: squint angles at start and end (counterclockwise); r_c: slant range of the scene centre; ψₐ azimuth beamwidth. In space: Vₐt_a,start = r_c tanθ_start, Vₐt_a,end = r_c tanθ_end, T_spot = t_a,end − t_a,start.</p>
+    <x-f name="Spotlight bandwidth and resolution" tag="RESULT">
+      B_{spot}(0,r_c)=\frac{2V_a}{\lambda}(\sin\theta_{end}-\sin\theta_{start})=\frac{4V_a}{\lambda}\cos\theta_0\sin\frac{\Delta\theta}{2}\approx\frac{2V_a\Delta\theta}{\lambda}\cos\theta_0,\qquad \delta_a=\frac{V_a}{B_{spot}}=\frac{\lambda}{2\Delta\theta\cos\theta_0}
+      <note>θ₀ = (θ_end + θ_start)/2 squint angle, Δθ = θ_end − θ_start angular aperture. Advantage: very high resolution; disadvantage: small azimuth swath.</note>
+      <m>Bspot = 2*Va/lambda*(sin(th_end)-sin(th_start));  da_spot = Va/Bspot;</m>
+    </x-f>
+    <h2><span class="lv core">CORE</span>PRF and spectral extension</h2>
+    <p>The whole Doppler bandwidth of the scene B_dop,scene is not seen at the same time: at each instant only the instantaneous field of view bandwidth B_IFOV = (2Vₐ/λ)[sin(θ + ψₐ/2) − sin(θ − ψₐ/2)] ≈ 2Vₐ/dₐ is present, and the minimum PRF is set by B_IFOV. Sampling at PRF &lt; B_dop,scene folds the azimuth spectrum: <b>spectral extension</b> unfolds it, with factor fact_est = ⌈B_dop,scene/PRF⌉ — removing the ambiguity but increasing the sampling frequency and the amount of data.</p>
+    <x-ex id="u03-5a" ans="0.501" tol="0.005" lvl="Intermediate">λ = 3.1 cm, Δθ = 1.8°, θ₀ = 10°. Spotlight azimuth resolution in metres?
+      <hint>λ/(2Δθ cosθ₀) with Δθ in radians.</hint><sol>Δθ = 1.8° = 0.031416 rad → 0.031/(2·0.031416·0.9848) = 0.501 m.</sol></x-ex>
+  </div>
+</section>
+
+<section class="lesson" data-title="ScanSAR and TOPS: wide swath by bursts" data-short="ScanSAR & TOPS" data-badge="ANIMATION" data-time="20 min" data-level="Intermediate"
+  data-sub="Switching the beam in elevation between N sub-swaths widens the swath; each target sees only a burst, so resolution degrades by about N+1.">
+  <div class="stage" data-widget="scansar"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>ScanSAR uses the stripmap azimuth beam but hops in elevation after each burst to cover a wider swath. Each target is seen only for a fraction of its synthetic aperture: the limitation is in time, like spotlight.</p></div>
+    <div class="s-key">r_AZ ≥ (dₐ/2)(N + 1); scalloping comes from bursts × antenna pattern.</div>
+    <ul class="s-learn"><li>Burst cycle over N sub-swaths</li><li>Resolution (N+1) dₐ/2, multilook (n_L N + 1)</li><li>Scalloping and TOPSAR</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">BASIC</span>Burst mode</h2>
+    <p>ScanSAR acquisition uses the same azimuth antenna steering as stripmap, but switches the beam in elevation after each burst to cover a wider swath. Different spectral portions are acquired for different range sub-swaths; the global frequency bandwidth is not the useful bandwidth of each target.</p>
+    <x-f name="ScanSAR azimuth resolution" tag="RESULT">
+      r_{AZ}\ \ge\ \frac{d_a}{2}\left(\frac{\sum_{j=1}^{N}R_j}{R_{NR}}+1\right)\approx\frac{d_a}{2}(N+1),\qquad r_{AZ}\ge\frac{d_a}{2}(n_LN+1)\ \ \text{(multi-look cycle)}
+      <note>R_j distance of beam j, R_NR distance of the near-range beam, n_L number of azimuth looks.</note>
+      <m>rAZ = da/2*(N+1);</m>
+    </x-f>
+    <h2><span class="lv core">CORE</span>Scalloping and TOPSAR</h2>
+    <p><b>Scalloping</b>: a periodic modulation of the focused image intensity along azimuth, caused by the burst-mode acquisition and the variation in antenna gain and illumination between successive bursts — alternating bright and dark bands. <b>TOPSAR</b> (Terrain Observation by Progressive Scans) steers the beam progressively in azimuth during each burst, so every target is illuminated by the whole azimuth pattern: uniform radiometry (Sentinel-1 IW mode).</p>
+    <x-ex id="u03-6a" ans="22" tol="0.01" lvl="Basic">ScanSAR with dₐ = 11 m and N = 3 sub-swaths. Optimum azimuth resolution (m)?
+      <hint>(dₐ/2)(N+1).</hint><sol>5.5 × 4 = 22 m.</sol></x-ex>
+  </div>
+</section>
+
+<section class="lesson" data-title="Enhanced (sliding) spotlight: hybrid strip–spot" data-short="Enhanced spotlight" data-badge="CONCEPT" data-time="15 min" data-level="Advanced"
+  data-sub="Steering the beam around a point below the ground gives an intermediate trade-off between swath and resolution.">
+  <div class="stage" data-widget="espot"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>Choose where the beam rotates. At the scene centre: spotlight. At infinity: stripmap. Anywhere between: enhanced spotlight, with an improvement factor set by the distances.</p></div>
+    <div class="s-key">irf = R₁/(R₁+R₀) = res_es/res_strip = L_sa,strip/L_sa,es.</div>
+    <ul class="s-learn"><li>Antenna steering centre (ASC)</li><li>Improvement resolution factor</li><li>Area focused at full resolution</li></ul>
+  </aside>
+  <div class="prose">
+    <p>The beam is steered around the <b>antenna steering centre</b> (ASC) at distance R₁ below the scene (scene at R₀). R₁ = 0 → spotlight; R₁ → ∞ → stripmap. The synthetic aperture is larger than in stripmap (L_sa,es &gt; L_sa,strip → res_strip &gt; res_es) and the size of the area focused at full resolution is larger than in spotlight (X_es &gt; X_spot).</p>
+    <x-f name="Improvement resolution factor" tag="RESULT">
+      irf=\frac{R_1}{R_1+R_0}=\frac{res_{es}}{res_{strip}}=\frac{L_{sa,strip}}{L_{sa,es}}
+      <note>Below some irf the antenna steering capability is reached and the resolution saturates at the spotlight value.</note>
+      <m>irf = R1/(R1+R0);  res_es = irf*res_strip;</m>
+    </x-f>
+    <x-ex id="u03-7a" ans="0.25" tol="0.001" lvl="Basic">R₀ = 600 km, R₁ = 200 km. irf?
+      <hint>R₁/(R₁+R₀).</hint><sol>200/800 = 0.25: resolution 4× finer than stripmap.</sol></x-ex>
+  </div>
+</section>

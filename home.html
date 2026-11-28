@@ -1,0 +1,53 @@
+<style>
+.home-card{padding:20px 24px 18px}
+.hero2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;align-items:center}
+.hero2 h1{margin:2px 0 4px;font-size:34px;line-height:1.1;font-weight:800;letter-spacing:-1px}
+.kicker{font-size:11.5px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
+.facts{list-style:none;padding:0;margin:12px 0 10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;font-size:13px}
+.facts li{border-left:3px solid var(--c-orange);padding:2px 0 2px 9px}
+.facts b{font-size:17px;margin-right:4px}
+.cred{font-size:12px;color:var(--muted);margin:6px 0 0}
+.hero2 .stage{margin:0}
+/* bookshelf */
+.shelf{display:flex;gap:16px;align-items:flex-end;margin-top:18px;flex-wrap:wrap}
+.case{position:relative;flex:1 1 260px;min-width:0;padding-top:46px}
+.case .lamp{position:absolute;top:0;left:50%;transform:translateX(-50%);width:70px;height:46px;pointer-events:none}
+.case .lamp .glow{opacity:.55;transition:opacity .3s}
+.case:hover .lamp .glow{opacity:.95}
+.case .row{display:flex;align-items:flex-end;gap:3px;height:178px;padding:0 10px;border-bottom:9px solid #8a5a35;position:relative}
+.case .row::after{content:"";position:absolute;left:-6px;right:-6px;bottom:-15px;height:6px;background:#6d4527;border-radius:0 0 4px 4px}
+.case .lbl{font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);text-align:center;margin-top:16px}
+.book{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;flex:none;border:1.5px solid rgba(0,0,0,.35);border-radius:3px 3px 1px 1px;text-decoration:none;color:#1d1b18;box-shadow:inset -4px 0 0 rgba(0,0,0,.12),inset 3px 0 0 rgba(255,255,255,.25);transition:transform .15s;padding:6px 0 5px}
+.book:hover,.book:focus-visible{transform:translateY(-10px);outline:none}
+.book .sp{writing-mode:vertical-rl;transform:rotate(180deg);font-size:11.5px;font-weight:800;white-space:nowrap;overflow:hidden;max-height:calc(100% - 26px)}
+.book .no{font-size:10px;font-weight:800;background:rgba(255,255,255,.55);border-radius:3px;padding:0 3px}
+.book .band{position:absolute;left:0;right:0;height:5px;background:rgba(0,0,0,.18)}
+.deco{flex:none;align-self:flex-end;pointer-events:none}
+.cover{position:absolute;z-index:30;bottom:calc(100% + 14px);left:50%;width:230px;transform:translateX(-50%);background:var(--paper);border:2px solid var(--ink);border-radius:12px;box-shadow:0 5px 0 var(--ink);padding:10px 12px;font-size:12px;line-height:1.45;opacity:0;pointer-events:none;transition:opacity .12s;color:var(--ink);text-align:left;writing-mode:horizontal-tb}
+.cover b{display:block;font-size:13.5px;margin-bottom:3px}
+.cover i{display:block;color:var(--muted);font-style:normal;margin-top:5px;font-size:11px}
+.book:hover .cover,.book:focus-visible .cover{opacity:1}
+.cat .tail{transform-origin:12px 60px;animation:wag 3.2s ease-in-out infinite}
+.cat .eye{animation:blink 5s infinite}
+@keyframes wag{0%,100%{transform:rotate(0)}50%{transform:rotate(-14deg)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.cat .eye{transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:reduce){.cat .tail,.cat .eye{animation:none}}
+@media (max-width:860px){.hero2{grid-template-columns:1fr}.hero2 h1{font-size:27px}.case{flex-basis:100%}.facts{grid-template-columns:1fr 1fr}}
+</style>
+<div class="card home-card">
+  <div class="hero2">
+    <div>
+      <div class="kicker">Sapienza · Space &amp; Astronautical Engineering</div>
+      <h1>Radar Imaging Techniques</h1>
+      <p class="subtitle" style="margin:6px 0 4px">SAR and ISAR: from raw echoes to focused images and their statistics — every idea as an annotated sketch with names, lines, formulas and values.</p>
+      <ul class="facts">
+        <li><b>7</b>theory books</li><li><b>6</b>MATLAB labs</li>
+        <li><b>65</b>lessons</li><li><b>60+</b>annotated diagrams</li>
+      </ul>
+      <p class="cred">From the course notes of Prof. D. Pastina and P. Lombardo, DIET, Sapienza University of Rome.</p>
+    </div>
+    <div class="stage" data-widget="hero"></div>
+  </div>
+  <div class="shelf" id="shelf"></div>
+</div>

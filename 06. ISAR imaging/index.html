@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>06. ISAR imaging · Radar Imaging Techniques</title>
+<meta name="description" content="SAR image formation, focusing, autofocus, ISAR and SAR statistics, with annotated diagrams, worked numbers and MATLAB labs."><meta property="og:title" content="06. ISAR imaging · Radar Imaging Techniques"><meta property="og:description" content="SAR image formation, focusing, autofocus, ISAR and SAR statistics, with annotated diagrams, worked numbers and MATLAB labs.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='7' y='5' width='26' height='30' rx='4' fill='%23cfe3b2' stroke='%231d1b18' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script>try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem("radar-imaging-techniques.theme"))||"light"}catch(e){}</script>
+</head>
+<body data-unit="06" data-root="../">
+<header class="topbar">
+  <button class="iconbtn burger" data-act="burger" aria-label="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="brand" href="../index.html"><svg viewBox="0 0 40 40"><rect x="7" y="6" width="26" height="30" rx="3" fill="none" stroke="currentColor" stroke-width="2.4"/>
+<path d="M12 6v30" stroke="currentColor" stroke-width="2.2"/><circle cx="23" cy="17" r="5" fill="var(--green)" stroke="currentColor" stroke-width="2"/>
+<path d="M17 27h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="33" cy="7" r="3" fill="var(--c-orange)" stroke="currentColor" stroke-width="1.5"/></svg><span>Radar <mark>Imaging</mark></span></a>
+  <nav class="tabs"><a class="tab on" data-view="learn" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5.5C5 4 8.5 4 12 6c3.5-2 7-2 10-.5V19c-3-1.5-6.5-1.5-10 .5-3.5-2-7-2-10-.5z"/><path d="M12 6v13.5"/></svg><span>Learn</span></a><a class="tab" data-view="practice" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span>Practice</span></a><a class="tab" data-view="code" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M2.5 8.5h19M7 13l-2 2 2 2M11 17h5"/></svg><span>Code Lab</span></a><a class="tab" data-view="sheet" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 17.5h7M17.5 14v7"/></svg><span>Cheatsheet</span></a></nav>
+  <div class="search" data-act="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Search lessons &amp; formulas…</span><kbd>Ctrl K</kbd></div>
+  <div class="topkeys"><span class="stepk"><span class="kbd">←</span><span class="kbd">→</span> step ·</span> hover symbols</div>
+  <button class="iconbtn" data-act="theme" aria-label="dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+  <div class="credit"><div class="av">✦</div><div>open classbook<b>Radar Imaging Techniques</b></div></div>
+</header>
+<div class="layout">
+  <aside class="sidebar"><nav class="tree"></nav><div class="progress"></div></aside>
+  <main class="main">
+    <div class="stepper learnonly"><div class="stepper-h">IN THIS UNIT <small id="stepper-n"></small></div><div class="dots"></div></div>
+    <div class="card">
+      <div class="crumbs"><span>06. ISAR imaging</span><span class="sep">/</span><span id="crumb-sub"></span></div>
+      <div class="learnonly">
+        <div class="titlebar"><h1 id="title"></h1>
+          <div class="badges"><span class="badge y" id="b-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> </span><span class="badge g" id="b-level"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="15" width="3.2" height="6" rx="1"/><rect x="8.5" y="11" width="3.2" height="10" rx="1"/><rect x="14" y="7" width="3.2" height="14" rx="1"/><rect x="19.5" y="3" width="2.5" height="18" rx="1" opacity=".35"/></svg> </span><span class="badge p" id="b-steps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg> </span></div>
+        </div>
+        <p class="subtitle" id="subtitle"></p>
+        <section class="lesson" data-title="SAR and ISAR imaging: known motion vs unknown motion" data-short="SAR vs ISAR" data-badge="ANIMATION" data-time="15 min" data-level="Intermediate"
+  data-sub="Both exploit the relative motion radar–target; in ISAR the target moves, and its motion is unknown.">
+  <div class="stage" data-widget="equiv"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>A radar flying past a still ship and a still radar watching a turning ship see the same thing: the ship seen from a changing aspect angle. ISAR uses the target's own motion as the synthetic aperture.</p></div>
+    <div class="s-key">SAR: KNOWN motion of the radar. ISAR: UNKNOWN motion of the target.</div>
+    <ul class="s-learn"><li>Relative motion is what matters</li><li>Goal of ISAR: ATR of non-cooperative targets</li><li>Range from bandwidth, cross-range from aspect change</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">BASIC</span>Same principle, different unknown</h2>
+    <p>As in SAR imaging, ISAR exploits the relative motion between the radar and the target to image the target. <b>Goal</b>: formation of high-resolution 2-D images of man-made targets (ground, air and ship targets), usually non-cooperative, to feed ATR (Automatic Target Recognition) procedures.</p>
+    <ul><li>a <b>wide bandwidth</b> is transmitted to achieve fine range resolution;</li><li>coherently processing the echoes returned from the target at <b>different aspect angles</b> gives fine cross-range resolution.</li></ul>
+    <div class="ex mcq" id="u06-1a" data-mcq="b"><div class="ex-h">QUICK CHECK <span class="lvl">Basic</span></div><div class="ex-q">What is the main problem of ISAR compared with SAR?</div><div class="mcq-opts"><button class="mcq-o" data-k="a"><i>A</i><span>The range resolution is worse</span></button><button class="mcq-o" data-k="b"><i>B</i><span>The target motion is unknown and must be estimated from the signal</span></button><button class="mcq-o" data-k="c"><i>C</i><span>The radar cannot transmit chirps</span></button></div><span class="ex-res"></span><details class="mcq-why"><summary>Why</summary>In SAR the platform trajectory is (approximately) known; in ISAR the motion is the target's own, unknown and to be estimated.</details></div>
+  </div>
+</section>
+
+<section class="lesson" data-title="Target model and motion: translation plus rotation" data-short="Target motion" data-badge="MATH" data-time="20 min" data-level="Intermediate"
+  data-sub="Rigid body with dominant scatterers: translation of a reference point (to compensate) and rotation around it (to exploit).">
+  <div class="stage" data-widget="motion"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>Every scatterer's range = range of the ship's reference point + its own offset projected on the line of sight. The first part is the same for all scatterers and only blurs; the second part differs from scatterer to scatterer and is the image.</p></div>
+    <div class="s-key">|R₀(t) + rₙ(t)| ≈ |R₀(t)| + i_{R₀}(t)·rₙ(t)</div>
+    <ul class="s-learn"><li>Rigid body with constant complex reflectivity</li><li>Three phase terms of the echo</li><li>Translation → autofocus, rotation → imaging</li></ul>
+  </aside>
+  <div class="prose">
+    <p><b>Target model</b>: rigid body with dominant scatterers of constant complex reflectivity. <b>Target motion</b>: translation of a reference point (target fulcrum) + rotation of the rigid body around it. 1. Translation ⇒ to be compensated: motion compensation (autofocus) techniques for ISAR. 2. Rotation ⇒ to be exploited: ISAR image formation techniques. <b>Main problem</b>: the target motion is unknown and needs to be estimated directly from the acquired radar signal.</p>
+    <div class="formula" data-name="Echo of the n-th scatterer"><div class="f-head"><span class="t">RESULT</span>Echo of the n-th scatterer<span class="hint">hover the symbols ↓</span></div><div class="tex">A_ne^{j2\pi f_0t}\;e^{-j\frac{4\pi}{\lambda}|\mathbf R_0(t)|}\;e^{-j\frac{4\pi}{\lambda}\hat{\mathbf i}_{R_0}(t)\cdot\mathbf r_n(t)}</div><div class="f-note">Hypothesis: distance radar–target much larger than target size, |R₀(t)| ≫ |rₙ(t)|, so |R₀(t) + rₙ(t)| ≈ |R₀(t)| + î_{R₀}(t)·rₙ(t). Term 1: carrier, common to all scatterers. Term 2: phase of the reference point (translational motion), common to all scatterers → to be compensated. Term 3: rotational motion, different for every scatterer → to be exploited.</div></div>
+    <div class="ex mcq" id="u06-2a" data-mcq="c"><div class="ex-h">QUICK CHECK <span class="lvl">Basic</span></div><div class="ex-q">Which phase term must be removed before forming the ISAR image?</div><div class="mcq-opts"><button class="mcq-o" data-k="a"><i>A</i><span>the rotational term, different for each scatterer</span></button><button class="mcq-o" data-k="b"><i>B</i><span>the carrier term</span></button><button class="mcq-o" data-k="c"><i>C</i><span>the translational term of the reference point, common to all scatterers</span></button></div><span class="ex-res"></span><details class="mcq-why"><summary>Why</summary>It carries no information on the target shape and smears the image; ISAR autofocus estimates and removes it.</details></div>
+  </div>
+</section>
+
+<section class="lesson" data-title="Image projection plane (IPP)" data-short="Projection plane" data-badge="CONCEPT" data-time="20 min" data-level="Intermediate"
+  data-sub="The ISAR image is the projection of the target on the plane containing the line of sight and orthogonal to the effective rotation vector.">
+  <div class="stage" data-widget="ipp"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>A ship at sea yaws, pitches and rolls. Which of these the radar sees decides which view of the ship the ISAR image is: from above, from the side or from the front — and it can change from one image to the next.</p></div>
+    <div class="s-key">ω_E = component of ω orthogonal to the LOS; IPP ⟂ ω_E and contains the LOS.</div>
+    <ul class="s-learn"><li>Yaw, pitch, roll</li><li>Effective rotation vector</li><li>Height measurement and scale factor</li></ul>
+  </aside>
+  <div class="prose">
+    <p>A target with a complex motion: the actual rotation vector ω accounts for yaw, pitch and roll motions (and the ship also heaves, sways and surges). The <b>effective rotation vector</b> ω_E is the projection of ω orthogonal to the line of sight (LOS). The image plane is the slant range / Doppler frequency plane, containing the LOS and orthogonal to ω_E: the Image Projection Plane (IPP).</p>
+    <p>Example: analysing the Doppler frequency of signals in one range gate during pitch, it is possible to measure the height of the target reflectors relative to the centre of rotation. If the rotation speed is known the height measurement is absolute; if unknown (uncooperative target) the measurement is relative and the scale factor along the height must be estimated from the data.</p>
+    <table><tr><th>dominant motion (radar abeam/ahead)</th><th>ISAR view</th><th>Doppler axis</th></tr>
+      <tr><td>yaw (rotation around vertical)</td><td>top view (plan)</td><td>along the ship</td></tr>
+      <tr><td>pitch (around transverse axis)</td><td>side view (profile)</td><td>height</td></tr>
+      <tr><td>roll (around longitudinal axis)</td><td>front view</td><td>height</td></tr></table>
+  </div>
+</section>
+
+<section class="lesson" data-title="ISAR cross-range resolution" data-short="Cross-range res." data-badge="MATH" data-time="25 min" data-level="Intermediate"
+  data-sub="A scatterer at cross-range x rotating at ω has Doppler 2ωx/λ: an FFT of duration T resolves Δx = λ/(2ωT) = λ/(2Δθ).">
+  <div class="stage" data-widget="xres"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>On a turning target, points far from the rotation centre move faster towards or away from the radar: Doppler frequency is a ruler across the target. The longer you watch (the larger the rotation angle), the finer the ruler.</p></div>
+    <div class="s-key">Δx = λ/(2ωT) = λ/(2Δθ): the same law as spotlight SAR.</div>
+    <ul class="s-learn"><li>Doppler of a rotating point</li><li>Resolution from the rotation angle</li><li>Hz → m scaling needs ω</li></ul>
+  </aside>
+  <div class="prose">
+    <p>Point scatterer P rotates around the fulcrum O with angular velocity ω; the radar–fulcrum distance is much larger than the fulcrum–point distance: |R_P(t)| ≈ R₀ − r sin(θ₀ + ωt).</p>
+    <div class="formula" data-name="Doppler of a rotating scatterer"><div class="f-head"><span class="t">RESULT</span>Doppler of a rotating scatterer<span class="hint">hover the symbols ↓</span></div><div class="tex">f_d(t)=-\frac{2}{\lambda}\frac{d}{dt}\left[R_0-r\sin(\theta_0+\omega t)\right]=\frac{2\omega}{\lambda}r\cos(\theta_0+\omega t)=\frac{2\h{omega}{\omega}}{\lambda}x(t)</div><div class="f-note">Two scatterers at x₁, x₂ give Doppler 2ωx₁/λ and 2ωx₂/λ.</div></div>
+    <div class="formula" data-name="Cross-range resolution"><div class="f-head"><span class="t">RESULT</span>Cross-range resolution<span class="hint">hover the symbols ↓</span></div><div class="tex">\Delta f_d=\frac{1}{T}\ \Rightarrow\ \Delta x=\frac{\lambda}{2\omega}\Delta f_d=\frac{\lambda}{2\omega T}=\frac{\lambda}{2\Delta\theta}</div><div class="f-note">Achievable resolution depends on the target motion and on the observation time; image scaling (Hz → m) requires knowledge of the target rotation rate.</div><div class="codebox"><div class="cb-tabs"><button data-lang="m" data-file="" class="on">MATLAB</button><span class="fn"></span><button class="copy">copy</button></div><pre data-lang="m"><code>dx = lambda/(2*omega*T);</code></pre></div></div>
+    <div class="ex" id="u06-4a" data-ans="2.46" data-tol="0.03"><div class="ex-h">EXERCISE <span class="lvl">Intermediate</span></div><div class="ex-q">MIDAS turntable: λ = 3 cm, rotation 3.5°/s. Observation time (s) for a cross-range resolution of 10 cm?</div><div class="ex-in"><input placeholder="your answer"> <button class="btn go check">Check</button><span class="ex-res"></span></div><details><summary>Hint</summary>Δθ = λ/(2Δx), then T = Δθ/ω.</details><details><summary>Full solution</summary>Δθ = 0.03/0.2 = 0.15 rad = 8.59° → T = 8.59/3.5 = 2.46 s.</details></div>
+  </div>
+</section>
+
+<section class="lesson" data-title="ISAR focusing, limitations and real examples" data-short="ISAR focusing" data-badge="CASE" data-time="25 min" data-level="Advanced"
+  data-sub="Range-Doppler ISAR for small targets, polar format for large ones; refocusing ships in SAR images by image contrast.">
+  <div class="stage" data-widget="isarflow"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>A moving ship in a SAR image is smeared: the SAR processor assumed it was still. Cut it out, treat it as an ISAR problem, estimate its residual motion by maximising the image contrast, and the ship comes back into focus.</p></div>
+    <div class="s-key">Motion compensation of the reference point, then an IDFT (or polar format) in azimuth.</div>
+    <ul class="s-learn"><li>The two processing chains</li><li>Main drawbacks of ISAR</li><li>Turntable and ship examples with numbers</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">BASIC</span>Two choices</h2>
+    <p><b>Range-Doppler</b>: raw data → range compression → motion compensation (range and Doppler cell migration removal for the target reference point) → azimuth IDFT → focused ISAR image. Requires knowledge of the target rotation only for image scaling; suitable for targets of limited size and/or not too high resolution. <b>2-D focusing</b> (e.g. Polar Format Algorithm): needs the rotation for both focusing and scaling; required for targets of considerable size and/or high resolution.</p>
+    <h2><span class="lv core">CORE</span>Main drawbacks</h2>
+    <ul><li>Conventional ISAR gives 2-D maps: projections of the 3-D target on the IPP.</li><li>Monostatic ISAR is sensitive to unfavourable acquisition geometries (e.g. pure radial motion prevents image formation; aspect angles can lead to partial observation and shadowing).</li><li>Achievable cross-range resolution depends on the intrinsic target motion and on the environment.</li><li>Targets are typically non-cooperative: motion unknown.</li></ul>
+    <p>Spatially distributed ISAR systems (multi-channel and multi-platform) can overcome these limitations.</p>
+    <h2><span class="lv adv">CASES</span>Examples</h2>
+    <table><tr><th>case</th><th>numbers</th></tr>
+      <tr><td>MIDAS turntable (ex-DERA, UK, at Sapienza): radar 20 m high, turntable 80 m away</td><td>λ = 3 cm (10 GHz), stepped chirp 8 sub-chirps × 250 MHz, rotation ≤ 3.5°/s, resolution 10 cm after weighting</td></tr>
+      <tr><td>Corner reflectors on the turntable</td><td>β₀ = 0.7645 m s⁻²; estimated ML 0.7726, AC 0.8067, IC 0.784 m s⁻²; residual quadratic phase variation &lt; π/4</td></tr>
+      <tr><td>Capella spotlight, Hudson River (5 km × 5 km)</td><td>aperture time ~5 s, resolution 0.27 m (slant) × 0.44 m (cross-range); tug “Dylan Cooper”: image contrast 18.7 → 57.7, azimuthal velocity v_r = 1.25 m/s</td></tr>
+      <tr><td>COSMO-SkyMed, cargo ship (179.97 m × 28 m)</td><td>AIS V_oz = 5.17 m/s; estimated by IC 5.97 m/s (15.4 % error), PGA 6.19 m/s (19.6 %)</td></tr>
+      <tr><td>Airborne X-band ISAR of a ship</td><td>B = 100 MHz, range 47 km, grazing 3.3°, initial aspect 13°</td></tr></table>
+  </div>
+</section>
+
+      </div>
+      <div class="view v-practice"><h1 style="margin:6px 0 2px">Practice</h1><p class="subtitle">Every exercise and quick check of this unit in one place. Numbers are checked to about 1%; fractions like 1/3 are accepted.</p></div>
+      <div class="view v-code"><h1 style="margin:6px 0 2px">Code Lab</h1><p class="subtitle">Every MATLAB snippet of this unit. Full, tested files are in the <code>code</code> folder next to this page.</p></div>
+      <div class="view v-sheet"><h1 style="margin:6px 0 2px">Cheatsheet</h1><p class="subtitle">All the formulas and definitions of this unit. Hover any symbol for its name, meaning and code.</p></div>
+    </div>
+  </main>
+  <aside class="right learnonly">
+    <div class="rcard">
+      <div class="rtop"><span id="r-step"></span><span class="badge" id="r-badge"></span></div>
+      <h2 id="r-title"></h2>
+      <div id="r-body"></div>
+      <div class="keyidea" id="r-key"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3c.5 4 2 5.5 6 6-4 .5-5.5 2-6 6-.5-4-2-5.5-6-6 4-.5 5.5-2 6-6zM18.5 15.5c.2 1.6.9 2.3 2.5 2.5-1.6.2-2.3.9-2.5 2.5-.2-1.6-.9-2.3-2.5-2.5 1.6-.2 2.3-.9 2.5-2.5z"/></svg><b>KEY IDEA</b><span id="r-key-t"></span></div>
+      <div class="navbtns"><button class="btn back" id="r-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> Back</button><button class="btn next" id="r-next"><span id="r-next-t">Next</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+    </div>
+    <div class="rcard"><div class="rtop">YOU'LL LEARN</div><ul class="learn" id="r-learn"></ul></div>
+  </aside>
+</div>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/katex/auto-render.min.js"></script>
+<script src="../assets/js/course.js"></script>
+<script src="../assets/js/plot.js"></script>
+<script src="../assets/js/symbols-common.js"></script>
+<script src="widgets.js"></script>
+<script src="../assets/js/app.js"></script>
+</body></html>

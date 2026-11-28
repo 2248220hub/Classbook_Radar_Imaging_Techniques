@@ -1,0 +1,158 @@
+<section class="lesson" data-title="Direct and inverse problem, SAR products" data-short="Direct & inverse" data-badge="CONCEPT" data-time="15 min" data-level="Beginner"
+  data-sub="Part II starts from the image: the inverse problem needs statistical models of the data, and the products of a SAR mission are the data we model.">
+  <div class="stage" data-widget="products"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>Part I built the image from the scene (direct problem). Now we go back: from the pixels to the reflectivity, the targets and the classes of the scene. Speckle hides σ, so every estimator needs a statistical model of the data.</p></div>
+    <div class="s-key">Direct: scene → image. Inverse: image → information, through data models.</div>
+    <ul class="s-learn"><li>Direct vs inverse problem</li><li>COSMO-SkyMed product levels 0, 1A–1D</li><li>The data models path of this unit</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">BASIC</span>Two directions</h2>
+    <p><b>Direct problem</b> (scene → image): scattering from the elementary scatterers in each resolution cell, coherent imaging through the SAR point spread function; result: speckle and the statistical data models. <b>Inverse problem</b> (image → information): estimate the RCS σ and texture parameters from the pixels, detect targets, segment and classify regions. Speckle masks σ: inversion needs statistical models of the data, on which every model-based inversion (estimation, filtering, classification) relies.</p>
+    <table><tr><th>level</th><th>COSMO-SkyMed product</th><th>data and geometry</th><th>data model</th></tr>
+      <tr><td>0</td><td>RAW</td><td>raw complex echoes, unfocused</td><td>input to focusing</td></tr>
+      <tr><td>1A</td><td>SCS Single-look Complex Slant</td><td>complex I/Q, single look, slant range, zero Doppler</td><td>single-look: I/Q, phase, amplitude, intensity</td></tr>
+      <tr><td>1B</td><td>DGM Detected Ground Multi-look</td><td>detected, multilook, ground range, not geocoded</td><td>multilook: gamma / square-root gamma, ENL</td></tr>
+      <tr><td>1C</td><td>GEC Geocoded Ellipsoid Corrected</td><td>as 1B, geocoded on the ellipsoid (no DEM): terrain distortions remain</td><td>as 1B; resampling can correlate pixels</td></tr>
+      <tr><td>1D</td><td>GTC Geocoded Terrain Corrected</td><td>as 1C, terrain corrected with a DEM (orthorectified)</td><td>as 1C</td></tr></table>
+    <p>Data models path: <b>(1) speckle</b> — physical origin and single-look statistics; <b>(2) information and multilook</b> — what a pixel tells about the RCS, averaging L looks; <b>(3) multiplicative noise model</b> — observed intensity = RCS × unit-mean speckle; <b>(4) texture and product model</b> — gamma-distributed RCS and the K-distribution for natural clutter.</p>
+  </div>
+</section>
+
+<section class="lesson" data-title="Speckle: physical origin" data-short="Speckle origin" data-badge="ANIMATION" data-time="20 min" data-level="Intermediate"
+  data-sub="Each resolution cell sums the echoes of many scatterers with random phases: the result is a random walk in the complex plane.">
+  <div class="stage" data-widget="walk"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>A field, a forest, the sea: every resolution cell contains many elementary scatterers. Their echoes add as vectors with phases that depend on positions to a fraction of λ — effectively random. Two neighbouring cells, same σ, very different sums.</p></div>
+    <div class="s-key">Speckle is noise-like, but it is not noise: a real, repeatable electromagnetic measurement.</div>
+    <ul class="s-learn"><li>Global echo Ae^{jφ} = Σ A_k e^{jφ_k}</li><li>Random phases from sub-wavelength positions</li><li>Central limit theorem → Gaussian I/Q</li></ul>
+  </aside>
+  <div class="prose">
+    <p>The noise-like granularity of coherent imaging systems (SAR, laser, sonar, ultrasound) is called <b>speckle</b>. Distributed targets: each resolution cell contains many discrete scatterers.</p>
+    <x-f name="Global echo of a resolution cell" tag="DEFINITION">
+      Ae^{j\phi}=\sum_{k=1}^{\h{N}{N}}A_k\,e^{j\phi_k}
+      <note>The sum runs over all scatterers in the cell, weighted by the SAR point spread function. Amplitudes A_k and phases φ_k of the individual scatterers are unobservable. The noise-like behaviour comes mainly from the random phase differences between scatterers.</note>
+      <m>z = sum(Ak .* exp(1j*2*pi*rand(N,1)));</m>
+    </x-f>
+    <x-mcq id="u07-2a" answer="b">Two images of the same field acquired twice with exactly the same geometry and an unchanged scene show…
+      <opt>independent speckle patterns</opt><opt>the same speckle pattern: speckle is a deterministic, repeatable measurement</opt><opt>no speckle at all</opt>
+      <why>Speckle is not thermal noise: it changes only if scatterers move or the geometry changes (that is why repeat-pass interferometry works).</why></x-mcq>
+  </div>
+</section>
+
+<section class="lesson" data-title="Single-look speckle statistics" data-short="Single-look stats" data-badge="MATH" data-time="30 min" data-level="Intermediate"
+  data-sub="Gaussian I/Q, uniform phase, Rayleigh amplitude, exponential intensity, Fisher–Tippett log-intensity: all controlled by a single parameter σ.">
+  <div class="stage" data-widget="stats"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>Five ways to display the same complex pixel. In a uniform area all of them depend on one number, σ, the mean intensity. What changes is how noisy each one looks: the coefficient of variation.</p></div>
+    <div class="s-key">Amplitude CV = 0.52, intensity CV = 1, log-intensity SD = 5.6 dB: speckle is multiplicative.</div>
+    <ul class="s-learn"><li>Three hypotheses → Gaussian I/Q</li><li>Rayleigh, exponential, Fisher–Tippett</li><li>Means, variances, CV</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">BASIC</span>Hypotheses</h2>
+    <p>(1) slant-range resolution spans many wavelengths; (2) phase φ_k uniform on (−π, π], independent of A_k; (3) many identical scatterers → central limit theorem. Then z₁ = A cosφ and z₂ = A sinφ are independent, identically distributed Gaussian, zero mean, variance σ/2, and the observed phase is uniform whatever the target: it carries no information about σ.</p>
+    <x-f name="In-phase/quadrature and phase" tag="RESULT">
+      P_{z_1,z_2}(z_1,z_2)=\frac{1}{\pi\sigma}\exp\!\left(-\frac{z_1^2+z_2^2}{\sigma}\right),\qquad P_\phi(\phi)=\frac{1}{2\pi},\ \phi\in(-\pi,\pi]
+    </x-f>
+    <x-f name="Amplitude: Rayleigh" tag="RESULT">
+      P_A(A)=\frac{2A}{\sigma}\exp\!\left(-\frac{A^2}{\sigma}\right),\quad \langle A\rangle=\frac{\sqrt{\pi\sigma}}{2},\quad SD[A]=\sqrt{1-\frac{\pi}{4}}\,\sqrt\sigma,\quad CV_A=\sqrt{\frac{4}{\pi}-1}\approx0.52
+      <m>A = abs(z);  CV = std(A)/mean(A);   % 0.52</m>
+    </x-f>
+    <x-f name="Intensity: negative exponential" tag="RESULT">
+      P_I(I)=\frac{1}{\sigma}\exp\!\left(-\frac{I}{\sigma}\right),\quad \langle I\rangle=SD[I]=\sigma,\quad CV_I=1
+      <m>I = abs(z).^2;  CV = std(I)/mean(I);  % 1</m>
+    </x-f>
+    <x-f name="Log intensity: Fisher–Tippett" tag="RESULT">
+      P_D(D)=\frac{e^D}{\sigma}\exp\!\left(-\frac{e^D}{\sigma}\right),\ D=\ln I,\quad \langle D\rangle=\ln\sigma-\gamma_E,\quad var[D]=\frac{\pi^2}{6},\quad \gamma_E\approx0.5772
+      <note>In decibels D_n = 10log₁₀I = KD with K = 10log₁₀e ≈ 4.34: SD[D_n] = Kπ/√6 ≈ 5.6 dB everywhere — the variance is independent of the mean: speckle becomes additive. The mean is biased: ⟨D⟩ = lnσ − γ_E.</note>
+      <m>Dn = 10*log10(I);  std(Dn)   % about 5.57 dB</m>
+    </x-f>
+    <table><tr><th>representation</th><th>distribution</th><th>mean</th><th>spread</th><th>information</th></tr>
+      <tr><td>in-phase / quadrature</td><td>Gaussian</td><td>0</td><td>variance σ/2</td><td>local variance only</td></tr>
+      <tr><td>phase φ</td><td>uniform</td><td>—</td><td>target independent</td><td>none</td></tr>
+      <tr><td>amplitude A</td><td>Rayleigh</td><td>√(πσ)/2</td><td>CV ≈ 0.52</td><td>mean (wide PDF)</td></tr>
+      <tr><td>intensity I</td><td>neg. exponential</td><td>σ</td><td>CV = 1</td><td>mean (large dynamic range)</td></tr>
+      <tr><td>log intensity D</td><td>Fisher–Tippett</td><td>lnσ − γ_E</td><td>variance π²/6</td><td>mean (variance standardised)</td></tr></table>
+    <x-ex id="u07-3a" ans="5.57" tol="0.03" lvl="Intermediate">Standard deviation of single-look intensity in dB (K = 10/ln10)?
+      <hint>Kπ/√6.</hint><sol>4.343 × 3.1416/2.4495 = 5.57 dB.</sol></x-ex>
+  </div>
+</section>
+
+<section class="lesson" data-title="Information content and multilook" data-short="Multilook" data-badge="MATH" data-time="25 min" data-level="Intermediate"
+  data-sub="A pixel is one sample, σ is the parameter. Averaging L independent looks gives a gamma-distributed estimate with variance σ²/L.">
+  <div class="stage" data-widget="multilook"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>One single-look pixel estimates σ with 100 % relative error. Average four independent looks and the error halves; the price is resolution, because looks are made by splitting the bandwidth or averaging neighbours.</p></div>
+    <div class="s-key">σ̂ = (1/L)ΣI_k: gamma PDF, var = σ²/L, ENL = ⟨I⟩²/var[I].</div>
+    <ul class="s-learn"><li>⟨I⟩ = σ: incoherent sum</li><li>ML estimate from L looks</li><li>Gamma PDF, ENL; multilook vs spatial averaging</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">BASIC</span>What a pixel says</h2>
+    <p>Uniform distributed target: information per pixel is low — each pixel only supplies σ, with limited accuracy. Non-uniform, textured target: a few parameters beyond the mean. Point or resolved targets: information is high (bright point scatterers or resolved objects are not speckled). Two quantities must not be confused: the <b>measured value at each pixel</b> (one random sample of interfering wavelets) and the <b>parameter σ</b> (specific to each pixel: the parameter of the distribution the sample comes from).</p>
+    <x-f name="The mean intensity" tag="RESULT">
+      \langle I\rangle=\langle AA^*\rangle=\sum_j\sum_k\langle A_jA_ke^{i(\phi_j-\phi_k)}\rangle=\sum_k\langle A_k^2\rangle=\h{sigma}{\sigma}
+      <note>Amplitudes and phases independent across scatterers: all cross terms (j ≠ k) vanish. σ is the incoherent sum of the mean intensities of all scatterers, independent of their geometry. The observed intensity is deterministic and repeatable, but best treated as a random estimate of σ.</note>
+    </x-f>
+    <x-f name="Multilook: ML estimate and gamma PDF" tag="RESULT">
+      \hat\sigma=\frac{1}{L}\sum_{k=1}^{L}I_k,\qquad P_I(I)=\frac{1}{\Gamma(L)}\left(\frac{L}{\sigma}\right)^LI^{L-1}e^{-LI/\sigma},\qquad var[I]=\frac{\sigma^2}{L},\qquad ENL=\frac{\langle I\rangle^2}{var[I]}
+      <note>Single pixel: σ̂ = z₁² + z₂² = I. Moments ⟨Iᵐ⟩ = Γ(L+m)/Γ(L)·(σ/L)ᵐ. ENL = number of independent intensity values averaged per pixel; non-integer if the looks are correlated; also describes the smoothing of post-processing (speckle filters).</note>
+      <m>Iml = mean(I,3);   ENL = mean(Iml(:))^2 / var(Iml(:));</m>
+    </x-f>
+    <p><b>Multilook processing</b>: split the synthetic-aperture Doppler bandwidth into L sub-bands (looks) and average them — each look uses 1/L of the bandwidth → resolution degraded by L. <b>Spatial averaging</b>: assume σ constant over a neighbourhood and average L independent pixels — acts as a low-pass filter, resolution degraded. For display the square root (L-look amplitude, square-root gamma) is preferred: reduced dynamic range. ERS PRI images are 3-look.</p>
+    <x-f name="L-look amplitude: square-root gamma" tag="RESULT">
+      P_A(A)=\frac{2}{\Gamma(L)}\left(\frac{L}{\sigma}\right)^LA^{2L-1}\exp\!\left(-\frac{LA^2}{\sigma}\right),\qquad \langle A^m\rangle=\frac{\Gamma(L+m/2)}{\Gamma(L)}\left(\frac{\sigma}{L}\right)^{m/2}
+      <note>Sanity checks: m = 2k gives the k-th moment of the intensity; L = 1 gives the exponential and Rayleigh PDFs.</note>
+    </x-f>
+    <x-ex id="u07-4a" ans="0.577" tol="0.003" lvl="Basic">Coefficient of variation of 3-look intensity?
+      <hint>CV = 1/√L.</hint><sol>1/√3 = 0.577.</sol></x-ex>
+  </div>
+</section>
+
+<section class="lesson" data-title="Multiplicative noise model" data-short="Multiplicative" data-badge="CONCEPT" data-time="15 min" data-level="Intermediate"
+  data-sub="Observed intensity = RCS × unit-mean speckle: fluctuations scale with the mean, and become additive in the log domain.">
+  <div class="stage" data-widget="mult"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>Brighter areas fluctuate more in absolute terms: exactly what a multiplication does. In decibels the same multiplication becomes an addition of a constant-variance noise — which is why SAR images are displayed and filtered in dB or log.</p></div>
+    <div class="s-key">I = σ·n, ⟨n⟩ = 1: deterministic RCS × random speckle.</div>
+    <ul class="s-learn"><li>Intensity and complex form</li><li>Unit-mean speckle n</li><li>Why dB makes speckle additive</li></ul>
+  </aside>
+  <div class="prose">
+    <x-f name="Multiplicative model" tag="RESULT">
+      I=\sigma\,n,\quad P_I(I\,|\,\sigma)=\frac{1}{\sigma}e^{-I/\sigma},\quad P_n(n)=e^{-n},\ n\ge0;\qquad S=S_1+iS_2=\sqrt\sigma\,(m_1+im_2),\ \ P(m_1,m_2)=\frac{1}{\pi}e^{-m_1^2-m_2^2}
+      <note>Deterministic RCS × unit-mean exponential speckle. I and Q speckle components independent, zero mean, variance ½. L looks: n is gamma, unit mean, order L.</note>
+      <m>n = -log(rand(size(sigma)));  I = sigma .* n;</m>
+    </x-f>
+    <x-mcq id="u07-5a" answer="a">In a 10log₁₀ display, single-look speckle on a dark region (σ = −20 dB) and on a bright region (σ = 0 dB) has…
+      <opt>the same standard deviation, 5.6 dB</opt><opt>a standard deviation 100 times larger on the bright region</opt><opt>zero variance on the dark region</opt>
+      <why>log(σ n) = log σ + log n: the log-speckle term has fixed variance.</why></x-mcq>
+  </div>
+</section>
+
+<section class="lesson" data-title="Texture, the product model and the K-distribution" data-short="Texture & K" data-badge="MATH" data-time="30 min" data-level="Advanced"
+  data-sub="Natural clutter has an RCS that itself fluctuates: gamma RCS × gamma speckle = K-distribution, with one extra order parameter ν.">
+  <div class="stage" data-widget="kdist"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>A wood is not a uniform field: tree crowns and shadows make the RCS fluctuate from cell to cell. Speckle multiplies on top. Model the RCS as gamma with order ν, average over it, and you get the K-distribution.</p></div>
+    <div class="s-key">var[I]/⟨I⟩² = 1/L + 1/ν + 1/(Lν): ν → ∞ gives back pure speckle.</div>
+    <ul class="s-learn"><li>Texture vs structure</li><li>Gamma RCS model, order ν</li><li>K-distributed intensity and amplitude</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">BASIC</span>Texture and structure</h2>
+    <p><b>Texture</b>: wood — extra fluctuation that is not speckle; strong return from a tree crown followed by a shadow; ignoring exact positions gives noise-like texture: RCS fluctuation described by its PDF and ACF. <b>Structure</b>: boundaries of textured areas (fields, woods), discrete objects (trees, hedges, roads, buildings), man-made rules (houses along streets, trees in rows). Discriminating measures: mean intensity (field and wood differ by ×10), contrast (1.003 field vs 1.41 wood, higher in urban areas), spatial scale.</p>
+    <p>Model complexity: 1 parameter (speckle only: exponential, gamma) cannot represent different contrasts; 2 parameters (Weibull, log-normal, K) add a degree of freedom; more parameters fit better but often without physical justification. Verification needs homogeneous test samples and enough independent samples.</p>
+    <x-f name="Gamma RCS model" tag="DEFINITION">
+      P(\sigma)=\left(\frac{\nu}{\langle\sigma\rangle}\right)^\nu\frac{\sigma^{\nu-1}}{\Gamma(\nu)}\exp\!\left(-\frac{\nu\sigma}{\langle\sigma\rangle}\right),\qquad \frac{var[\sigma]}{\langle\sigma\rangle^2}=\frac{1}{\nu}
+      <note>ν order parameter: small ν = strong texture; ν → ∞ = constant RCS. Product model: P(I) = ∫ P(I|σ)P(σ)dσ, valid when the RCS fluctuates on larger spatial scales than speckle (resampled images with little speckle correlation).</note>
+    </x-f>
+    <x-f name="K-distributed intensity" tag="RESULT">
+      P(I)=\frac{2}{\Gamma(L)\Gamma(\nu)}\left(\frac{L\nu}{\langle\sigma\rangle}\right)^{\frac{L+\nu}{2}}I^{\frac{L+\nu-2}{2}}K_{\nu-L}\!\left[2\left(\frac{\nu LI}{\langle\sigma\rangle}\right)^{1/2}\right],\qquad \frac{var[I]}{\langle I\rangle^2}=\frac1L+\frac1\nu+\frac1{L\nu}
+      <note>ν → ∞: gamma PDF of L-look speckle; L → ∞: gamma PDF of the RCS. Moments ⟨Iⁿ⟩ = ⟨σ⟩ⁿ Γ(L+n)Γ(ν+n)/(LⁿΓ(L)νⁿΓ(ν)). Amplitude: K-distributed with heavier tails for small ν.</note>
+      <m>% K intensity by simulation: gamma RCS x gamma speckle
+s = gamrnd(nu, 1/nu, N,1);  n = gamrnd(L, 1/L, N,1);  I = s.*n;</m>
+    </x-f>
+    <h2><span class="lv core">CORE</span>Phenomenological interpretation</h2>
+    <p>Field in a pixel E = Σⱼ Aⱼ exp(iφⱼ). <b>Product model</b>: amplitude constant within the cell, a random variable with gamma PDF over the scene, Aⱼ = √σ; central limit theorem → E → √σ(m₁ + im₂). <b>Generalised central limit</b>: N constant → Gaussian speckle; N random (negative binomial: birth, death and migration) → the limit is not Gaussian: non-Gaussian clutter arises from fluctuations in the number of scatterers in a cell.</p>
+    <x-ex id="u07-6a" ans="2" tol="0.01" lvl="Advanced">Single-look (L = 1) K-distributed clutter with ν = 2: normalised variance var[I]/⟨I⟩²?
+      <hint>1/L + 1/ν + 1/(Lν).</hint><sol>1 + 0.5 + 0.5 = 2 (pure speckle would give 1): texture doubles the normalised variance.</sol></x-ex>
+  </div>
+</section>

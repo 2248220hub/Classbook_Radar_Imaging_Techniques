@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>04. Focusing: RDA · Radar Imaging Techniques</title>
+<meta name="description" content="SAR image formation, focusing, autofocus, ISAR and SAR statistics, with annotated diagrams, worked numbers and MATLAB labs."><meta property="og:title" content="04. Focusing: RDA · Radar Imaging Techniques"><meta property="og:description" content="SAR image formation, focusing, autofocus, ISAR and SAR statistics, with annotated diagrams, worked numbers and MATLAB labs.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='7' y='5' width='26' height='30' rx='4' fill='%23cfe3b2' stroke='%231d1b18' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script>try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem("radar-imaging-techniques.theme"))||"light"}catch(e){}</script>
+</head>
+<body data-unit="04" data-root="../">
+<header class="topbar">
+  <button class="iconbtn burger" data-act="burger" aria-label="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="brand" href="../index.html"><svg viewBox="0 0 40 40"><rect x="7" y="6" width="26" height="30" rx="3" fill="none" stroke="currentColor" stroke-width="2.4"/>
+<path d="M12 6v30" stroke="currentColor" stroke-width="2.2"/><circle cx="23" cy="17" r="5" fill="var(--green)" stroke="currentColor" stroke-width="2"/>
+<path d="M17 27h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="33" cy="7" r="3" fill="var(--c-orange)" stroke="currentColor" stroke-width="1.5"/></svg><span>Radar <mark>Imaging</mark></span></a>
+  <nav class="tabs"><a class="tab on" data-view="learn" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5.5C5 4 8.5 4 12 6c3.5-2 7-2 10-.5V19c-3-1.5-6.5-1.5-10 .5-3.5-2-7-2-10-.5z"/><path d="M12 6v13.5"/></svg><span>Learn</span></a><a class="tab" data-view="practice" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span>Practice</span></a><a class="tab" data-view="code" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M2.5 8.5h19M7 13l-2 2 2 2M11 17h5"/></svg><span>Code Lab</span></a><a class="tab" data-view="sheet" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 17.5h7M17.5 14v7"/></svg><span>Cheatsheet</span></a></nav>
+  <div class="search" data-act="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Search lessons &amp; formulas…</span><kbd>Ctrl K</kbd></div>
+  <div class="topkeys"><span class="stepk"><span class="kbd">←</span><span class="kbd">→</span> step ·</span> hover symbols</div>
+  <button class="iconbtn" data-act="theme" aria-label="dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+  <div class="credit"><div class="av">✦</div><div>open classbook<b>Radar Imaging Techniques</b></div></div>
+</header>
+<div class="layout">
+  <aside class="sidebar"><nav class="tree"></nav><div class="progress"></div></aside>
+  <main class="main">
+    <div class="stepper learnonly"><div class="stepper-h">IN THIS UNIT <small id="stepper-n"></small></div><div class="dots"></div></div>
+    <div class="card">
+      <div class="crumbs"><span>04. Focusing: RDA</span><span class="sep">/</span><span id="crumb-sub"></span></div>
+      <div class="learnonly">
+        <div class="titlebar"><h1 id="title"></h1>
+          <div class="badges"><span class="badge y" id="b-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> </span><span class="badge g" id="b-level"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="15" width="3.2" height="6" rx="1"/><rect x="8.5" y="11" width="3.2" height="10" rx="1"/><rect x="14" y="7" width="3.2" height="14" rx="1"/><rect x="19.5" y="3" width="2.5" height="18" rx="1" opacity=".35"/></svg> </span><span class="badge p" id="b-steps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg> </span></div>
+        </div>
+        <p class="subtitle" id="subtitle"></p>
+        <section class="lesson" data-title="Received signal from a point scatterer: raw data" data-short="Raw signal" data-badge="MATH" data-time="25 min" data-level="Intermediate"
+  data-sub="Fast time τ and slow time tₐ: the echo of one point is a range chirp delayed by 2R(tₐ)/c and an azimuth chirp e^{−j4πR(tₐ)/λ}.">
+  <div class="stage" data-widget="raw"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>SAR processing (focusing) turns raw data that look like noise into an image. To design the processor we first write exactly what one point target leaves in the raw data: a smile-shaped trace in the (τ, tₐ) plane carrying two chirps.</p></div>
+    <div class="s-key">pp(τ,tₐ) = rect(tₐ/Tₐ) rect((τ−2R/c)/Tₚ) e^{jπγ(τ−2R/c)²} e^{−j4πR(tₐ)/λ}</div>
+    <ul class="s-learn"><li>Fast time vs slow time</li><li>R(tₐ) = √(R₀² + (Vₐtₐ)²)</li><li>The two parts: range cell migration and azimuth chirp</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">BASIC</span>Signal acquisition</h2>
+    <p>A pulse is transmitted at each slow time instant tₐ; the echo is recorded in fast time τ (along range). Assumptions: each pulse centred at τ = 0; tₐ = 0 when the antenna is at the centre of the synthetic aperture. Point scatterer at ground range y₀, height of the antenna H, so R₀ = √(H² + y₀²).</p>
+    <div class="formula" data-name="Antenna–scatterer distance"><div class="f-head"><span class="t">DEFINITION</span>Antenna–scatterer distance<span class="hint">hover the symbols ↓</span></div><div class="tex">\h{R}{R}(\h{ta}{t_a})=\sqrt{\h{R0}{R_0}^2+(\h{V}{V_a}t_a)^2},\qquad R_0=\sqrt{H^2+y_0^2}</div><div class="codebox"><div class="cb-tabs"><button data-lang="m" data-file="" class="on">MATLAB</button><span class="fn"></span><button class="copy">copy</button></div><pre data-lang="m"><code>R = sqrt(R0^2 + (Va*ta).^2);</code></pre></div></div>
+    <h2><span class="lv core">CORE</span>From the transmitted chirp to the raw signal</h2>
+    <div class="xsteps" data-delay="2.2"><div class="xs-h"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>BUILDING PP(Τ, Tₐ)</span><span class="sp"></span><span class="xs-n"></span></div><ol><li>Transmitted chirp (with carrier): rect_{Tₚ}(τ) exp(jπγτ²) exp(j2πf₀τ); γ = chirp rate, B = γTₚ.</li><li>Received at time tₐ: rect_{Tₚ}(τ − 2R(tₐ)/c) exp(jπγ(τ − 2R/c)²) exp(j2πf₀(τ − 2R/c)). The phase centre of the range chirp is at 2R/c.</li><li>Demodulation (mixing with the carrier e^{−j2πf₀τ}) and f₀/c = 1/λ leave the term exp(−j4πR/λ).</li><li>The slow time duration Tₐ and the time-varying R(tₐ) give <b>pp(τ,tₐ) = rect_{Tₐ}(tₐ) rect_{Tₚ}(τ − 2R(tₐ)/c) e^{jπγ(τ − 2R(tₐ)/c)²} e^{−j4πR(tₐ)/λ}</b>.</li><li>Inside: the delay 2R(tₐ)/c = <b>range cell migration</b>; the phase −4πR(tₐ)/λ = <b>azimuth chirp</b>.</li></ol><div class="xs-btns"><button class="btn xs-prev">◀</button><button class="btn primary xs-next">next step ▶</button><button class="btn xs-play">▶ play</button><button class="btn xs-all">show all</button></div></div>
+    <div class="ex mcq" id="u04-1a" data-mcq="b"><div class="ex-h">QUICK CHECK <span class="lvl">Basic</span></div><div class="ex-q">In pp(τ,tₐ), which term varies with slow time and creates the azimuth chirp?</div><div class="mcq-opts"><button class="mcq-o" data-k="a"><i>A</i><span>rect_{Tₚ}(τ − 2R/c)</span></button><button class="mcq-o" data-k="b"><i>B</i><span>exp(−j4πR(tₐ)/λ)</span></button><button class="mcq-o" data-k="c"><i>C</i><span>exp(jπγ(τ − 2R/c)²)</span></button></div><span class="ex-res"></span><details class="mcq-why"><summary>Why</summary>R(tₐ) changes by many wavelengths during the aperture: the phase −4πR/λ is quadratic in tₐ.</details></div>
+  </div>
+</section>
+
+<section class="lesson" data-title="Ideal focusing and the four domains" data-short="4 domains" data-badge="CONCEPT" data-time="20 min" data-level="Intermediate"
+  data-sub="Three targets at different ranges follow different trajectories; ideal focusing would need a different 2-D filter for each one.">
+  <div class="stage" data-widget="domains"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>A matched filter for one point is easy. The trouble is that the curvature of the trace depends on R₀: targets at R_min, R₀ and R_max need different filters. The Fourier transform along either axis gives four domains in which to work.</p></div>
+    <div class="s-key">(τ,tₐ) ⇄ (τ,fₐ) ⇄ (f_τ,fₐ) ⇄ (f_τ,tₐ): filter where it is cheapest.</div>
+    <ul class="s-learn"><li>Why ideal focusing is expensive</li><li>The four domains</li><li>Convolution in time = product in frequency</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">BASIC</span>Three point scatterers</h2>
+    <p>P₁ = (0,y_min,0), P₂ = (0,y₀,0), P₃ = (0,y_max,0) have R(tₐ;R_min), R(tₐ;R₀), R(tₐ;R_max): the phase centres of the range chirps follow different trajectories (green, red, blue in the widget). Signals from different points must be processed with different filters, each adapted to the corresponding point scatterer (<b>ideal focusing</b>).</p>
+    <h2><span class="lv core">CORE</span>Fourier transforms and 2-D filters</h2>
+    <p>The Fourier transform of a 2-D signal can be applied to each variable separately: pp(τ,tₐ) → pP(τ,fₐ), Pp(f_τ,tₐ), PP(f_τ,fₐ). Filtering y = x * h in time becomes Y = X·H in frequency (cheaper with the FFT). Filtering in slow time (azimuth): pP(τ,fₐ)·H(fₐ); in fast time (range): Pp(f_τ,tₐ)·H(f_τ).</p>
+    <div class="ex mcq" id="u04-2a" data-mcq="a"><div class="ex-h">QUICK CHECK <span class="lvl">Basic</span></div><div class="ex-q">Why do we prefer filtering in the frequency domain?</div><div class="mcq-opts"><button class="mcq-o" data-k="a"><i>A</i><span>A long convolution becomes a product of spectra, computed with FFTs</span></button><button class="mcq-o" data-k="b"><i>B</i><span>Because the signal is real</span></button><button class="mcq-o" data-k="c"><i>C</i><span>To remove the carrier</span></button></div><span class="ex-res"></span><details class="mcq-why"><summary>Why</summary>Convolution costs ~N² operations; FFT + product + IFFT costs ~N log N.</details></div>
+  </div>
+</section>
+
+<section class="lesson" data-title="Range migration criterion" data-short="Migration criterion" data-badge="MATH" data-time="20 min" data-level="Intermediate"
+  data-sub="Range migration must be corrected when the range variation over the aperture exceeds a fraction (1/4) of the range cell.">
+  <div class="stage" data-widget="migcrit"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>If the trace of a target stays inside one range cell for the whole aperture, the 2-D problem splits into two 1-D problems. If not, it migrates and must be straightened.</p></div>
+    <div class="s-key">|ΔR| ≤ (VₐT/2)|sinθ₀| + (Vₐcosθ₀)²T²/(8R_c) &lt; δ_R/4 → no RCMC needed.</div>
+    <ul class="s-learn"><li>Second-order range history</li><li>Walk and curvature over T</li><li>Rough rule: ¼ of the slant range cell</li></ul>
+  </aside>
+  <div class="prose">
+    <div class="formula" data-name="Range history around the beam centre"><div class="f-head"><span class="t">RESULT</span>Range history around the beam centre<span class="hint">hover the symbols ↓</span></div><div class="tex">R(t)=R_c-V_a\sin\theta_0\,t+\frac{(V_a\cos\theta_0)^2}{2R_c}t^2=R_c-\frac{\lambda}{2}f_{d_c}t-\frac{\lambda}{4}f_Rt^2</div><div class="f-note">f_dc = 2Vₐ sinθ₀/λ, f_R = −2(Vₐcosθ₀)²/(λR_c).</div></div>
+    <div class="formula" data-name="Migration criterion"><div class="f-head"><span class="t">RESULT</span>Migration criterion<span class="hint">hover the symbols ↓</span></div><div class="tex">|\Delta R|\le\frac{V_aT}{2}|\sin\theta_0|+\frac{V_a^2\cos^2\theta_0\,T^2}{8R_c}<\frac{\delta_R}{4}</div><div class="f-note">Rough criterion to indicate whether range migration compensation is needed: the quantity must be less than a fraction of the slant range resolution cell (for example ¼).</div><div class="codebox"><div class="cb-tabs"><button data-lang="m" data-file="" class="on">MATLAB</button><span class="fn"></span><button class="copy">copy</button></div><pre data-lang="m"><code>dR = Va*T/2*abs(sin(th0)) + (Va*cos(th0))^2*T^2/(8*Rc);  needRCMC = dR &gt; dRes/4;</code></pre></div></div>
+    <div class="ex" id="u04-3a" data-ans="1.61" data-tol="0.02"><div class="ex-h">EXERCISE <span class="lvl">Intermediate</span></div><div class="ex-q">Lab 6 airborne SAR (Vₐ = 120 m/s, T = Tₐ = 7.171 s, R_c = 57368.6 m, θ₀ = 0). Curvature |ΔR| in metres?</div><div class="ex-in"><input placeholder="your answer"> <button class="btn go check">Check</button><span class="ex-res"></span></div><details><summary>Hint</summary>Vₐ²T²/(8R_c).</details><details><summary>Full solution</summary>14400 · 51.42 / 458949 = 1.61 m: compare with a quarter of the range cell.</details></div>
+  </div>
+</section>
+
+<section class="lesson" data-title="Depth of focus criterion" data-short="Depth of focus" data-badge="MATH" data-time="20 min" data-level="Advanced"
+  data-sub="The azimuth filter depends on range: a mismatch δf_R leaves a quadratic phase error πT²δf_R/4 at the aperture edges.">
+  <div class="stage" data-widget="dof"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>The azimuth reference uses f_dc and f_R, and both depend on the range R_c. Using the same reference over a whole range block is fine only while the error at the edges of the aperture stays below π/4.</p></div>
+    <div class="s-key">|δφ| = πT²|δf_R|/4 &lt; π/4 → update the filter often enough.</div>
+    <ul class="s-learn"><li>Wrong f_dc: SNR loss and ambiguities</li><li>Wrong f_R: defocusing</li><li>How often to update the reference</li></ul>
+  </aside>
+  <div class="prose">
+    <p>R(t) = R_c − (λ/2)f_dc t − (λ/4)f_R t²: the azimuth correlator parameters f_dc and f_R depend on range R_c, so different reference functions must be used for different image subpatches. Use of an incorrect value of f_dc leads to some loss of SNR and increase of ambiguity level; use of an incorrect f_R can cause unacceptable loss of azimuth resolution (defocusing).</p>
+    <div class="formula" data-name="Depth of focus"><div class="f-head"><span class="t">RESULT</span>Depth of focus<span class="hint">hover the symbols ↓</span></div><div class="tex">|\delta\phi_Q|=\frac{\pi T^2}{4}\,|\delta f_R|<\frac{\pi}{4}</div><div class="f-note">At the aperture edges (t = ±T/2) the quadratic phase error due to a mismatch of the chirp rate must be negligible. This imposes constraints on updating the slope of the azimuth compression filter (depth of focus).</div><div class="codebox"><div class="cb-tabs"><button data-lang="m" data-file="" class="on">MATLAB</button><span class="fn"></span><button class="copy">copy</button></div><pre data-lang="m"><code>dphi = pi*T^2*abs(dfR)/4;   ok = dphi &lt; pi/4;</code></pre></div></div>
+    <div class="ex" id="u04-4a" data-ans="0.0194" data-tol="0.0005"><div class="ex-h">EXERCISE <span class="lvl">Advanced</span></div><div class="ex-q">Lab 6 SAR, T = 7.171 s. Largest |δf_R| (Hz/s) allowed by the depth-of-focus criterion?</div><div class="ex-in"><input placeholder="your answer"> <button class="btn go check">Check</button><span class="ex-res"></span></div><details><summary>Hint</summary>πT²|δf_R|/4 &lt; π/4 → |δf_R| &lt; 1/T².</details><details><summary>Full solution</summary>1/7.171² = 0.0194 Hz/s, i.e. 0.12 % of f_R = 16.73 Hz/s → R_c may change by about 0.12 % (≈ 67 m) before updating.</details></div>
+  </div>
+</section>
+
+<section class="lesson" data-title="Range Doppler Algorithm: the whole pipeline on a simulated point" data-short="RDA pipeline" data-badge="ALGORITHM" data-time="30 min" data-level="Intermediate"
+  data-sub="Range compression, corner turn, azimuth FFT, range migration correction, azimuth compression: watch two points get focused.">
+  <div class="stage" data-widget="rda"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>The rectangular algorithm (Curlander &amp; McDonough): a range correlator, a corner-turn memory, and an azimuth correlator with range migration interpolation. Step through it and watch the smiles become dots.</p></div>
+    <div class="s-key">FFT_r → ×G_r → IFFT_r → FFT_a → RCMC → ×G_a → IFFT_a</div>
+    <ul class="s-learn"><li>What each block does to the data</li><li>Why RCMC is done in the range-Doppler domain</li><li>The final 2-D sinc</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">BASIC</span>Block diagram</h2>
+    <ol class="steps">
+      <li><b>Range compression</b>: FFT along τ, multiply by the reference function G_r(f_τ) = rect_B(f_τ) e^{jπf_τ²/γ} (matched to the transmitted chirp), IFFT.</li>
+      <li><b>Corner turn</b>: transpose the memory (now read along azimuth).</li>
+      <li><b>Azimuth FFT</b> → range-Doppler domain (τ, fₐ): all scatterers at the same R₀ but different x₀ overlap on the same migration curve.</li>
+      <li><b>Range migration interpolation</b> (RCMC): shift each Doppler bin by ΔR(fₐ;R₀).</li>
+      <li><b>Azimuth compression</b>: multiply by G_a(fₐ) = e^{−jπfₐ²/γₐ}, IFFT → full-resolution complex image.</li>
+    </ol>
+    <div class="formula" data-name="Range compressed signal"><div class="f-head"><span class="t">RESULT</span>Range compressed signal<span class="hint">hover the symbols ↓</span></div><div class="tex">pp_1(\tau,t_a)=\text{rect}_{T_a}(t_a)\,\text{sinc}\!\left[\pi B\left(\tau-\frac{2R(t_a;R_0)}{c}\right)\right]e^{-j4\pi R(t_a;R_0)/\lambda}</div><div class="f-note">The range (fast-time) impulse response is h_r(τ) = sinc(πBτ); the phase term is untouched.</div><div class="codebox"><div class="cb-tabs"><button data-lang="m" data-file="" class="on">MATLAB</button><span class="fn"></span><button class="copy">copy</button></div><pre data-lang="m"><code>Pp = fft(pp,[],2);  pp1 = ifft(Pp .* conj(fft(ref_r,[],2)),[],2);</code></pre></div></div>
+    <div class="codebox"><div class="cb-tabs"><button data-lang="m" data-file="rda_point.m" class="on">MATLAB</button><span class="fn">rda_point.m</span><button class="copy">copy</button></div><pre data-lang="m"><code>%% Range Doppler Algorithm on two simulated point targets (sample units, toy model)
+% rows = azimuth (slow time, one row per pulse), columns = range (fast time)
+clear all; close all; clc
+Nr = 128; Na = 128;          % range samples, pulses
+Tp = 32;                     % chirp length [samples]
+k  = 0.8/Tp;                 % chirp rate [cycles/sample^2] -&gt; B = 0.8 of the sampling freq.
+a  = 7/48^2;                 % range curvature [samples/pulse^2]
+kap = 3*pi;                  % 4*pi*dr/lambda (phase per range sample)
+Lap = 96;                    % synthetic aperture [pulses]
+tg = [50 64; 80 40];         % targets: [R0 (range sample), m0 (pulse)]
+
+n = 0:Nr-1;  m = 0:Na-1;
+s = zeros(Na, Nr);
+for q = 1:size(tg,1)
+  R0 = tg(q,1); m0 = tg(q,2);
+  for mi = m
+    if abs(mi-m0) &gt; Lap/2, continue, end
+    R = R0 + a*(mi-m0)^2;                    % range history
+    d = n - R;
+    s(mi+1,:) = s(mi+1,:) + (abs(d)&lt;Tp/2).*exp(1j*pi*k*d.^2).*exp(-1j*kap*R);
+  end
+end
+
+% 1) range compression: FFT, multiply by conj(spectrum of the chirp), IFFT
+d   = [0:Nr/2-1, -Nr/2:-1];                  % reference chirp centred on sample 0
+ref = (abs(d)&lt;Tp/2).*exp(1j*pi*k*d.^2);
+rc  = ifft(fft(s,[],2) .* conj(fft(ref)), [], 2);
+
+% 2) azimuth FFT -&gt; range-Doppler domain
+RD = fft(rc, [], 1);
+fa = [0:Na/2-1, -Na/2:-1]'/Na;               % Doppler [cycles/pulse]
+fr = [0:Nr/2-1, -Nr/2:-1]/Nr;                % range frequency [cycles/sample]
+
+% 3) RCMC with a phase ramp in range frequency
+dR  = pi^2*fa.^2/(kap^2*a);                  % migration of each Doppler bin [samples]
+RDc = ifft(fft(RD,[],2) .* exp(1j*2*pi*dR*fr), [], 2);
+
+% 4) azimuth compression: matched filter in the Doppler domain
+da   = [0:Na/2-1, -Na/2:-1]';
+refa = (abs(da)&lt;=Lap/2).*exp(-1j*kap*a*da.^2);
+img  = ifft(RDc .* conj(fft(refa)), [], 1);
+
+[~, ip] = max(abs(img(:)));  [ia, ir] = ind2sub(size(img), ip);
+fprintf('brightest target at range sample %d, pulse %d\n', ir-1, ia-1)
+
+figure
+subplot(2,2,1), imagesc(real(s)),            title('raw Re\{s\}'),          xlabel('range'), ylabel('azimuth')
+subplot(2,2,2), imagesc(abs(rc)),            title('range compressed'),     xlabel('range')
+subplot(2,2,3), imagesc(abs(fftshift(RDc,1))), title('range-Doppler after RCMC'), xlabel('range'), ylabel('Doppler')
+subplot(2,2,4), imagesc(20*log10(abs(img)/max(abs(img(:)))), [-35 0]), title('focused [dB]'), xlabel('range')</code></pre></div>
+    <a class="xlink lab" href="../Lab 6 - Doppler chirp/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/></svg><span><small>THE LABORATORY · OPEN THE LAB PAGE</small>Azimuth compression on the professor's data (Lab 6)</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+</section>
+
+<section class="lesson" data-title="RDA: range migration in the range-Doppler domain" data-short="RCMC" data-badge="MATH" data-time="25 min" data-level="Advanced"
+  data-sub="In (τ,fₐ) the migration curve R_f(fₐ;R₀) = R₀ + R₀λ²fₐ²/(8V²) is the same for all targets at the same range: correct it once.">
+  <div class="stage" data-widget="rcmc"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>In the time domain every target draws its own smile at its own azimuth. After the azimuth FFT, all targets at the same range collapse onto one curve: a single correction per range bin fixes them all.</p></div>
+    <div class="s-key">ΔR_f(fₐ;R₀) = R₀λ²fₐ²/(8V²): range-variant, azimuth-invariant.</div>
+    <ul class="s-learn"><li>Stationary phase: tₐ* = −fₐ/γₐ</li><li>Migration curve in Doppler</li><li>Interpolation vs phase ramp</li></ul>
+  </aside>
+  <div class="prose">
+    <div class="formula" data-name="Range compressed signal in the (τ, fₐ) domain"><div class="f-head"><span class="t">RESULT</span>Range compressed signal in the (τ, fₐ) domain<span class="hint">hover the symbols ↓</span></div><div class="tex">pP_1(\tau,f_a)=\text{rect}_{B_D}(f_a)\,\text{sinc}\!\left[\pi B\left(\tau-\frac{2R_f(f_a;R_0)}{c}\right)\right]e^{-j4\pi R_0/\lambda}\,e^{j\pi f_a^2/\gamma_a}</div><div class="f-note">B_D = γₐTₐ Doppler bandwidth, γₐ = 2V²/(λR₀). Evaluated with the principle of stationary phase: φ(tₐ) = −2πV²tₐ²/(λR₀) − 2πfₐtₐ, stationary point tₐ* = −fₐ/γₐ.</div></div>
+    <div class="formula" data-name="Migration curve in the azimuth frequency domain"><div class="f-head"><span class="t">RESULT</span>Migration curve in the azimuth frequency domain<span class="hint">hover the symbols ↓</span></div><div class="tex">R_f(f_a;R_0)=R_0+\frac{R_0\lambda^2}{8V^2}f_a^2,\qquad \Delta R_f=\frac{R_0\lambda^2}{8V^2}f_a^2</div><div class="f-note">Migration and Doppler chirp rate depend on the specific range cell (on R₀).</div><div class="codebox"><div class="cb-tabs"><button data-lang="m" data-file="" class="on">MATLAB</button><span class="fn"></span><button class="copy">copy</button></div><pre data-lang="m"><code>dR = R0*lambda^2/(8*V^2)*fa.^2;</code></pre></div></div>
+    <h2><span class="lv core">CORE</span>Two strategies</h2>
+    <p>(1) <b>Interpolation</b> in fast time (range) in the (τ,fₐ) domain: allows to correctly take into account the range-variant characteristics of range migration. (2) <b>Phase ramp</b> in the (f_τ,fₐ) domain, multiplying by e^{j2π·2ΔR_f(fₐ;R₀)f_τ/c}, then inverse transforming: this assumes a range-invariant migration at least over a specific range patch.</p>
+    <div class="ex" id="u04-6a" data-ans="1.61" data-tol="0.02"><div class="ex-h">EXERCISE <span class="lvl">Advanced</span></div><div class="ex-q">Lab 6 SAR (R₀ = 57368.6 m, λ = 3 cm, V = 120 m/s). Migration ΔR_f at the band edge fₐ = B_d/2 = 60 Hz?</div><div class="ex-in"><input placeholder="your answer"> <button class="btn go check">Check</button><span class="ex-res"></span></div><details><summary>Hint</summary>R₀λ²fₐ²/(8V²).</details><details><summary>Full solution</summary>57368.6 · 9·10⁻⁴ · 3600 / (8·14400) = 1.61 m — the same as the time-domain curvature at tₐ = ±Tₐ/2.</details></div>
+  </div>
+</section>
+
+<section class="lesson" data-title="RDA: azimuth compression and target positioning" data-short="Azimuth compr." data-badge="MATH" data-time="20 min" data-level="Intermediate"
+  data-sub="Multiplying by G_a(fₐ) = e^{−jπfₐ²/γₐ} removes the Doppler chirp; the linear phase e^{−j2πfₐx₀/V} places each scatterer at its along-track position.">
+  <div class="stage" data-widget="azcomp"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>After RCMC each range bin holds a clean azimuth chirp. Its matched filter in the Doppler domain is a quadratic phase; what remains is a linear phase that tells where along the track the scatterer sits.</p></div>
+    <div class="s-key">pp₃(τ,tₐ) = sinc[πB(τ − 2R₀/c)] sinc[πB_D(tₐ − x₀/V)] e^{−j4πR₀/λ}</div>
+    <ul class="s-learn"><li>Azimuth reference G_a(fₐ)</li><li>Scatterer located at x₀</li><li>Resolution 1/B_D in time, V/B_D in space</li></ul>
+  </aside>
+  <div class="prose">
+    <div class="formula" data-name="Azimuth compressed signal"><div class="f-head"><span class="t">RESULT</span>Azimuth compressed signal<span class="hint">hover the symbols ↓</span></div><div class="tex">pp_3(\tau,t_a)=\text{sinc}\!\left[\pi B\left(\tau-\frac{2R_0}{c}\right)\right]\text{sinc}\!\left[\pi B_D\left(t_a-\frac{x_0}{V}\right)\right]e^{-j4\pi R_0/\lambda}</div><div class="f-note">A generic scatterer at P = (x₀,y₀) is delayed in slow time by x₀/Vₐ; the term e^{−j2πfₐx₀/Vₐ} after compression places it correctly at its along-track position. h_a(tₐ) = sinc(πB_D tₐ) is the azimuth (slow time) impulse response.</div><div class="codebox"><div class="cb-tabs"><button data-lang="m" data-file="" class="on">MATLAB</button><span class="fn"></span><button class="copy">copy</button></div><pre data-lang="m"><code>Ga = exp(-1j*pi*fa.^2/gamma_a);  pp3 = ifft(pP2 .* Ga, [], 1);</code></pre></div></div>
+    <div class="ex" id="u04-7a" data-ans="1" data-tol="0.01"><div class="ex-h">EXERCISE <span class="lvl">Basic</span></div><div class="ex-q">Lab 6: V = 120 m/s and B_D = 120 Hz. Azimuth spatial resolution V/B_D in metres?</div><div class="ex-in"><input placeholder="your answer"> <button class="btn go check">Check</button><span class="ex-res"></span></div><details><summary>Hint</summary>Divide.</details><details><summary>Full solution</summary>120/120 = 1 m = dₐ/2.</details></div>
+    <div class="oral">A practical processor does not know f_dc and the focus parameter exactly (unknown platform motion y(t) = V_R t + a_R t²/2). Which quantities must be estimated from the data before azimuth compression?</div>
+  </div>
+</section>
+
+<section class="lesson" data-title="Principle of stationary phase" data-short="Stationary phase" data-badge="MATH" data-time="20 min" data-level="Advanced"
+  data-sub="Integrals of f(x)e^{jKg(x)} are dominated by the neighbourhood of the point where g′(x₀) = 0.">
+  <div class="stage" data-widget="spp"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>Where the phase spins fast, positive and negative lobes cancel. Only around the point where the phase stops changing does the integrand add up coherently. That is how the Fourier transform of a chirp is computed in one line.</p></div>
+    <div class="s-key">I ≈ f(x₀) √(2π/(K|g″(x₀)|)) e^{j(Kg(x₀) + (π/4)sgn g″(x₀))}</div>
+    <ul class="s-learn"><li>Assumptions: f slowly varying, K large</li><li>Taylor expansion to 2nd order</li><li>Use: FT of the azimuth chirp, tₐ* = −fₐ/γₐ</li></ul>
+  </aside>
+  <div class="prose">
+    <div class="xsteps" data-delay="2.2"><div class="xs-h"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>DERIVATION</span><span class="sp"></span><span class="xs-n"></span></div><ol><li>Integral I = ∫ₐᵇ f(x) e^{jKg(x)} dx with f, g real, continuous, of bounded variation; K large, positive, real.</li><li>Suppose g is stationary at only one point: g′(x₀) = 0, a &lt; x₀ &lt; b. Only the neighbourhood of x₀ contributes.</li><li>Taylor: g(x) ≈ g(x₀) + ½g″(x₀)(x − x₀)²; f slowly varying → I ≈ f(x₀)e^{jKg(x₀)} ∫ e^{j½Kg″(x₀)(x−x₀)²}dx, limits extended to ±∞.</li><li>Substitute ξ² = ½Kg″(x₀)(x−x₀)² and use ∫e^{jξ²}dξ = √(jπ) (Papoulis).</li><li><b>I ≈ f(x₀)√(2π/(K|g″(x₀)|)) exp{j[Kg(x₀) + (π/4)sgn g″(x₀)]}</b>.</li></ol><div class="xs-btns"><button class="btn xs-prev">◀</button><button class="btn primary xs-next">next step ▶</button><button class="btn xs-play">▶ play</button><button class="btn xs-all">show all</button></div></div>
+    <div class="ex mcq" id="u04-8a" data-mcq="c"><div class="ex-h">QUICK CHECK <span class="lvl">Basic</span></div><div class="ex-q">For φ(tₐ) = −2πV²tₐ²/(λR₀) − 2πfₐtₐ, where is the stationary point?</div><div class="mcq-opts"><button class="mcq-o" data-k="a"><i>A</i><span>tₐ = 0</span></button><button class="mcq-o" data-k="b"><i>B</i><span>tₐ = fₐ/γₐ</span></button><button class="mcq-o" data-k="c"><i>C</i><span>tₐ = −fₐ/γₐ</span></button></div><span class="ex-res"></span><details class="mcq-why"><summary>Why</summary>dφ/dtₐ = −4πV²tₐ/(λR₀) − 2πfₐ = 0 → tₐ = −fₐλR₀/(2V²) = −fₐ/γₐ: each Doppler frequency comes from one instant of the aperture.</details></div>
+  </div>
+</section>
+
+      </div>
+      <div class="view v-practice"><h1 style="margin:6px 0 2px">Practice</h1><p class="subtitle">Every exercise and quick check of this unit in one place. Numbers are checked to about 1%; fractions like 1/3 are accepted.</p></div>
+      <div class="view v-code"><h1 style="margin:6px 0 2px">Code Lab</h1><p class="subtitle">Every MATLAB snippet of this unit. Full, tested files are in the <code>code</code> folder next to this page.</p></div>
+      <div class="view v-sheet"><h1 style="margin:6px 0 2px">Cheatsheet</h1><p class="subtitle">All the formulas and definitions of this unit. Hover any symbol for its name, meaning and code.</p></div>
+    </div>
+  </main>
+  <aside class="right learnonly">
+    <div class="rcard">
+      <div class="rtop"><span id="r-step"></span><span class="badge" id="r-badge"></span></div>
+      <h2 id="r-title"></h2>
+      <div id="r-body"></div>
+      <div class="keyidea" id="r-key"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3c.5 4 2 5.5 6 6-4 .5-5.5 2-6 6-.5-4-2-5.5-6-6 4-.5 5.5-2 6-6zM18.5 15.5c.2 1.6.9 2.3 2.5 2.5-1.6.2-2.3.9-2.5 2.5-.2-1.6-.9-2.3-2.5-2.5 1.6-.2 2.3-.9 2.5-2.5z"/></svg><b>KEY IDEA</b><span id="r-key-t"></span></div>
+      <div class="navbtns"><button class="btn back" id="r-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> Back</button><button class="btn next" id="r-next"><span id="r-next-t">Next</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+    </div>
+    <div class="rcard"><div class="rtop">YOU'LL LEARN</div><ul class="learn" id="r-learn"></ul></div>
+  </aside>
+</div>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/katex/auto-render.min.js"></script>
+<script src="../assets/js/course.js"></script>
+<script src="../assets/js/plot.js"></script>
+<script src="../assets/js/symbols-common.js"></script>
+<script src="widgets.js"></script>
+<script src="../assets/js/app.js"></script>
+</body></html>
